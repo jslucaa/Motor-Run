@@ -3079,7 +3079,9 @@ const OSG=new THREE.CircleGeometry(1,16),OSM=new THREE.MeshBasicMaterial({color:
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255];}
 function mkTex(c){const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;return{t,w:c.width,h:c.height,c};}
 // moto de oponente: a mesma arte do personagem, recolorida (moto, camisa e capacete)
-const carImg=new Image(),carImg2=new Image(),CWID={fusca:2.5,uno:2.5,kombi:2.8,escort:2.5,kadett:2.5},cvCache={};
+const carImg=new Image(),carImg2=new Image(),CWID={fusca:2.5,uno:2.5,kombi:2.8,escort:2.5,kadett:2.5},
+/* ALTURA DOS CARROS DO JOGADOR: fator que estica só a altura do sprite para chegar perto da altura dos carros NPC (1 = sem mudança). l = Lucas, m = Mateus. Para ficar mais alto, aumente o número; para ficar mais baixo, diminua. */
+CHK={l:{fusca:1,uno:1.2,kombi:1.02,escort:1,kadett:1.25},m:{fusca:1,uno:1.15,kombi:1.06,escort:1,kadett:1.25}},cvCache={};
 const CCOL=[null,'#2b5fb0','#2f8a4a','#d9a62a','#e8e8e8','#222428','#c8501e','#6b3fa0','#2aa6a0',MCHROME,MGOLD],CSW=['#b52330','#2b5fb0','#2f8a4a','#d9a62a','#e8e8e8','#222428','#c8501e','#6b3fa0','#2aa6a0',MCHROME,MGOLD],CROOF=['#ece4cf','#ffffff','#f2d27a','#cfd8e0','#26324a'],CSHIRT=['#3a6fb0','#b8402e','#3f8f4f','#d9c34a','#e0e0e0','#7a4aa0'],CSKIN=[.8,1,1.3];
 // carros das folhas enviadas, recoloridos (carroceria, teto, camisa e tom de pele do motorista)
 const isShirt=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=.3*r+.59*g+.11*b;return mx-mn>=6&&mx-mn<=50&&lum>50&&lum<170&&g>=b+8&&r<=g+26;};
@@ -3881,7 +3883,7 @@ function applyVehicle(){
   const V=VEH[PV.type];PV.car=V.car;MAXSP=V.top;ACC=V.acc;TURN=V.turn;PV.cam=V.car?1.6:0;PV.ch=V.car?.5:0;
   if(!V.car){buildTex(BIKEIMG[bkey()],CCOL[PV.ci],BIKEMETA[bkey()],swapBike());TEXB=null;if(PV.type==='hayabusa'){TEXB={};if(PV.who)buildTex(bikeImg2,CCOL[PV.ci],BMETA2.hayabusa2b,0,TEXB);else buildTex(bikeImg3,CCOL[PV.ci],BMETA3.hayabusab,0,TEXB);}{const bp=BIKEMETA[bkey()].p,wv=bp?bp.wh:[.38,.65,.115,79];pSpr.userData.u.uWh.value.set(wv[0],wv[1],wv[2],wv[3]);}pSpr.userData.k='';setView('rear',0);$('mk').src=TEX.rear0.url;pSpr.visible=true;pCar.visible=false;pCarW.visible=false;
     {const BS=PV.who?BINTIMG2:BINTIMG;$('int').src=BS[PV.type];if(BS[PV.type+'b'])$('intb').src=BS[PV.type+'b'];else $('intb').removeAttribute('src');warmImg($('int'));warmImg($('intb'));intLayout();fxPrep();}}
-  else{TEXB=null;PV.views=carViews(PV.type,PV.ci,0,-1,1,PV.who);pCar.userData.cs=CWID[PV.type]/PV.views.base.back.width;pCar.userData.k='';pSpr.visible=false;pCar.visible=true;pCarW.visible=true;$('int').src=(PV.who?INTIMG2:INTIMG)[PV.type];warmImg($('int'));unoPrep();intLayout();$('mk').src=frameTex(PV.views,'back',0).full.toDataURL();}
+  else{TEXB=null;PV.views=carViews(PV.type,PV.ci,0,-1,1,PV.who);pCar.userData.cs=CWID[PV.type]/PV.views.base.back.width;pCar.userData.hk=((CHK[PV.who?'m':'l']||{})[PV.type])||1;pCar.userData.k='';pSpr.visible=false;pCar.visible=true;pCarW.visible=true;$('int').src=(PV.who?INTIMG2:INTIMG)[PV.type];warmImg($('int'));unoPrep();intLayout();$('mk').src=frameTex(PV.views,'back',0).full.toDataURL();}
 }
 function menu(){
   if(LV===4&&!VEH[PV.type].car)PV.type=Object.keys(VEH).find(k=>VEH[k].car);
@@ -4197,7 +4199,7 @@ function update(dt){
   P.wob*=Math.exp(-dt*3);const lt=(state==='run'||state==='count')?(IV&&state==='run'?clamp(-(P.yawI||0)*P.sp/(P.gr||(PV.car?9:10))*.9,-.5,.5):clamp(-(P.rel*1.3),-.5,.5)):0;P.lean+=(lt-P.lean)*Math.min(1,dt*8);pSpr.quaternion.copy(cam.quaternion);pSpr.rotateZ((P.tm?Math.sin((1-P.tm.t/P.tm.d)*Math.PI*3)*.3*P.tm.dir:0)+(vn==='rear'?P.lean+PS.r:(state==='slide'&&P.sp>1?Math.sin(slideT*20)*.03:0))+Math.sin(tick*30)*.14*P.wob+(P.at||0));pSpr.userData.u.uTime.value=tick;pSpr.userData.u.uWheel.value+=P.sp*dt*.35;pSpr.userData.u.uOn.value=vn==='rear'?1:0;pSpr.userData.u.uAmp.value=(vn==='rear'&&state==='run')?clamp(P.sp/MAXSP,0,1.2)*(P.boost>0?1.5:1):0;
   if(!PV.car&&pSpr.userData.bw){const q=susVis(PS);pSpr.scale.set(pSpr.userData.bw*q.x,pSpr.userData.bh*q.y,1);}
   if(PV.car){const nm=carView(th);P.wp=(P.wp||0)+P.sp*dt*.3;const wk=Math.floor(P.wp)%3,vkey=nm+wk;
-    if(pCar.userData.k!==vkey){pCar.userData.k=vkey;const v=frameTex(PV.views,nm,wk);pCar.material.map=v.t;pCar.userData.bw=v.w*pCar.userData.cs;pCar.userData.bh=v.h*pCar.userData.cs;pCar.scale.set(v.w*pCar.userData.cs,v.h*pCar.userData.cs,1);const cv=contactV(PV.views,nm);pCar.center.set(.5,cv);pCarW.material.map=v.tw;pCarW.scale.copy(pCar.scale);pCarW.center.set(.5,cv);}
+    if(pCar.userData.k!==vkey){pCar.userData.k=vkey;const v=frameTex(PV.views,nm,wk);pCar.material.map=v.t;pCar.userData.bw=v.w*pCar.userData.cs;pCar.userData.bh=v.h*pCar.userData.cs*(pCar.userData.hk||1);pCar.scale.set(v.w*pCar.userData.cs,v.h*pCar.userData.cs*(pCar.userData.hk||1),1);const cv=contactV(PV.views,nm);pCar.center.set(.5,cv);pCarW.material.map=v.tw;pCarW.scale.copy(pCar.scale);pCarW.center.set(.5,cv);}
     const tl=P.tm?Math.sin((1-P.tm.t/P.tm.d)*Math.PI*3)*.3*P.tm.dir:0;
     {const q=susVis(PS);if(pCar.userData.bw){pCar.scale.set(pCar.userData.bw*q.x,pCar.userData.bh*q.y,1);pCarW.scale.copy(pCar.scale);}}
     const sr=nm==='back'?PS.r*.8:0;   // rolagem da carroceria (para fora da curva); vidros acompanham o mesmo giro
