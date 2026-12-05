@@ -3081,7 +3081,7 @@ function mkTex(c){const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFi
 // moto de oponente: a mesma arte do personagem, recolorida (moto, camisa e capacete)
 const carImg=new Image(),carImg2=new Image(),CWID={fusca:2.5,uno:2.5,kombi:2.8,escort:2.5,kadett:2.5},
 /* ALTURA DOS CARROS DO JOGADOR: fator que estica só a altura do sprite para chegar perto da altura dos carros NPC (1 = sem mudança). l = Lucas, m = Mateus. Para ficar mais alto, aumente o número; para ficar mais baixo, diminua. */
-CHK={l:{fusca:1,uno:1.2,kombi:1.02,escort:1,kadett:1.25},m:{fusca:1,uno:1.15,kombi:1.06,escort:1,kadett:1.25}},cvCache={};
+CHK={l:{fusca:1.1,uno:1.34,kombi:1.14,escort:1.08,kadett:1.5},m:{fusca:1.11,uno:1.28,kombi:1.19,escort:1.09,kadett:1.5}},cvCache={};
 const CCOL=[null,'#2b5fb0','#2f8a4a','#d9a62a','#e8e8e8','#222428','#c8501e','#6b3fa0','#2aa6a0',MCHROME,MGOLD],CSW=['#b52330','#2b5fb0','#2f8a4a','#d9a62a','#e8e8e8','#222428','#c8501e','#6b3fa0','#2aa6a0',MCHROME,MGOLD],CROOF=['#ece4cf','#ffffff','#f2d27a','#cfd8e0','#26324a'],CSHIRT=['#3a6fb0','#b8402e','#3f8f4f','#d9c34a','#e0e0e0','#7a4aa0'],CSKIN=[.8,1,1.3];
 // carros das folhas enviadas, recoloridos (carroceria, teto, camisa e tom de pele do motorista)
 const isShirt=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),lum=.3*r+.59*g+.11*b;return mx-mn>=6&&mx-mn<=50&&lum>50&&lum<170&&g>=b+8&&r<=g+26;};

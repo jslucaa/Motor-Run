@@ -175,7 +175,7 @@ h1.mr i.sl b:nth-child(5){top:84%;width:50%;animation-delay:-.05s}
   function run(){
     var ld=$('ld');
     function fail(msg){ld.innerHTML='<div style="color:#fff;font:700 16px ui-monospace,monospace;text-align:center;padding:24px">'+msg+'</div>';}
-    var VER='2';   // aumente este número quando atualizar game.js ou peddata.txt, para forçar o navegador a baixar de novo
+    var VER='3';   // aumente este número quando atualizar game.js ou peddata.txt, para forçar o navegador a baixar de novo
     fetch('assets/data/peddata.txt?v='+VER).then(function(r){if(!r.ok)throw new Error('peddata.txt (HTTP '+r.status+')');return r.text();})
     .then(function(txt){
       $('peddata').textContent=txt;
