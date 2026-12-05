@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Motor Run</title>
+<script src="js/depuracao.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interface.css">
+<link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:fixed" aria-hidden="true"><filter id="paintq" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".03 .055" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="b" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values=".80 .20 .06 0 .02  .14 .78 .08 0 .01  .10 .15 .52 0 0  0 0 0 1 0" result="w"/><feComponentTransfer in="w"><feFuncR type="gamma" amplitude="1.1" exponent="1.14" offset="0"/><feFuncG type="gamma" amplitude="1.08" exponent="1.14" offset="0"/><feFuncB type="gamma" amplitude="1.04" exponent="1.14" offset="0"/></feComponentTransfer></filter><filter id="pxq" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer><feFuncR type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/><feFuncG type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/><feFuncB type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/></feComponentTransfer></filter></svg>
+<canvas id="gl"></canvas>
+<img id="int" alt=""><img id="intb" alt=""><canvas id="intg"></canvas><canvas id="intd" width="2372" height="1760"></canvas><img id="intw" alt=""><img id="intp0" alt=""><img id="intp1" alt=""><img id="intp2" alt="">
+<div id="oil"></div>
+<div id="hud">
+ <div id="top"><div class="t" id="tm">0:00.0</div><div class="t" id="ov2">Posição 12º</div><div class="t" id="sp">0 km/h</div></div>
+ <canvas id="gps"></canvas><img id="mk" alt="" style="display:none">
+</div>
+<div id="zone" class="t"></div><div id="pop" class="t"></div><div id="cd" class="t"></div>
+
+<div id="ov"></div>
+<div id="ld"><h1 class="mr" data-t="MOTOR RUN"><i class="sl"><b></b><b></b><b></b><b></b><b></b></i><span>MOTOR RUN</span></h1></div>
+<div id="start">
+ <div id="stc">
+  <h1 class="mr" data-t="MOTOR RUN"><i class="sl"><b></b><b></b><b></b><b></b><b></b></i><span>MOTOR RUN</span></h1>
+  <div class="sg" id="st-who"></div>
+  <div class="sg" id="st-veh"></div>
+  <div class="sg" id="st-col"></div>
+  <div class="sg" id="st-gfx"></div>
+  <div class="sg" id="st-lv"></div>
+  <button id="st-go">COMEÇAR</button>
+  <div style="margin-top:14px;font:11px/1.45 sans-serif;color:#fff;opacity:.6;text-align:center">Modelo "1986 Ford Escort XR3" por <a href="https://sketchfab.com/EzoYEAHH" target="_blank" rel="noopener" style="color:inherit">Ezo</a> (<a href="https://sketchfab.com/3d-models/1986-ford-escort-xr3-69eb711566834234b5dfbde3c6d4ee0a" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC-BY-4.0</a>. Adaptado (low-poly) para este jogo.<br>Modelo "1968 Volkswagen Beetle" por <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener" style="color:inherit">Ddiaz Design</a> (<a href="https://sketchfab.com/3d-models/1968-volkswagen-beetle-969a477451ee40bb8e715ec0907d187e" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), licença <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC-BY-NC-SA-4.0</a>. Adaptado (low-poly) para este jogo.</div>
+ </div>
+</div>
+<script src="js/carregador.js" defer></script>
+<script src="js/menu.js" defer></script>
+</body>
+</html>
