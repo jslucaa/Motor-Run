@@ -1,0 +1,197 @@
+<!doctype html><html><head><script>
+(function(){function box(m){try{var d=document.getElementById('mrerr');if(!d){d=document.createElement('pre');d.id='mrerr';d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;z-index:2147483647;margin:0;padding:8px 10px;background:rgba(40,0,0,.92);color:#fdd;font:12px/1.35 monospace;white-space:pre-wrap;cursor:pointer';d.title='toque para fechar';d.onclick=function(){d.style.display='none';};(document.body||document.documentElement).appendChild(d);}
+d.style.display='block';if(d.textContent.length<4000)d.textContent+=m+'\n';}catch(e){}}
+window.addEventListener('error',function(e){box('ERRO: '+(e.message||e)+(e.lineno?' (linha '+e.lineno+':'+e.colno+')':''));});
+window.addEventListener('unhandledrejection',function(e){box('PROMESSA: '+(e.reason&&e.reason.message||e.reason));});
+var ce=console.error;console.error=function(){try{box('console.error: '+Array.prototype.slice.call(arguments).join(' ').slice(0,700));}catch(e){}return ce.apply(console,arguments);};
+window.__mrbox=box;})();
+</script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Motor Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10131a;--ink:#fff;--acc:#ffb347;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a}}
+:root[data-theme="dark"]{--bg:#10131a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-monospace,"Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#int,#intb,#intg,#intd,#intw,#intp0,#intp1,#intp2{position:fixed;left:0;top:0;display:none;pointer-events:none;max-width:none;user-select:none;-webkit-user-drag:none}
+html.pxon #int,html.pxon #intb,html.pxon #intg,html.pxon #intd,html.pxon #intw,html.pxon #intp0,html.pxon #intp1,html.pxon #intp2{filter:url(#pxq)}
+#oil{position:fixed;inset:0;display:none;pointer-events:none;mix-blend-mode:multiply;background-color:#fbf0d6}html.gfx5 #oil{display:block}
+#grow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+#ov .gb{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #c9a0ff88;background:#0008;color:#fff;border-radius:6px}
+#ov .gb.on{background:#c9a0ff;color:#190a2a;border-color:#fff}
+.t{text-shadow:0 2px 0 #000a,0 0 6px #000a;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#top div{font-size:clamp(14px,3.4vw,22px)}
+#zone{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:clamp(20px,5vw,40px);color:#ffe27a;opacity:0;transition:opacity .5s}
+#pop{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(16px,4vw,28px);color:#7dffb0;opacity:0}
+#cd{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(60px,18vw,130px)}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000a;text-align:center;padding:20px}
+#ov h1{margin:0;font-size:clamp(26px,7vw,48px);color:#ffb347}
+#ov p{margin:0;max-width:520px;line-height:1.5;font-size:clamp(13px,3.4vw,16px)}
+#ov{overflow-y:auto}#ov::before,#ov::after{content:'';margin:auto}#ov>*{flex-shrink:0}
+#ov img{height:min(190px,26vh);image-rendering:pixelated}
+#chrow,#vrow,#srow,#irow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+#ov .vb{font:700 14px ui-monospace,monospace;padding:8px 12px;border:2px solid #fff6;background:#0008;color:#fff;border-radius:6px}
+#ov .cb{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #ffb34788;background:#0008;color:#fff;border-radius:6px}
+#ov .cb.on{background:#ffb347;color:#1a1208;border-color:#fff}
+#ov .vb.on{background:#ffb347;color:#1a1208;border-color:#fff}
+#ov .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff6;padding:0}
+#ov .sw.on{border-color:#fff;box-shadow:0 0 0 3px #ffb347}
+#stats{font-size:13px;white-space:pre}
+#ov .ib{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #7dd3ff88;background:#0008;color:#fff;border-radius:6px}
+#ov .ib.on{background:#7dd3ff;color:#06141f;border-color:#fff}
+#ov .ib:disabled{opacity:.35}
+#ov button{font:700 18px ui-monospace,monospace;padding:12px 28px;border:0;border-radius:8px;background:#ffb347;color:#1a1208}
+/* ---- logotipo "Motor Run": letras em xadrez de bandeira de chegada + rastro de velocidade ---- */
+#ov{overflow-x:hidden}
+html.gfx0 #gl,html.gfx0 #int,html.gfx0 #intb,html.gfx0 #intg,html.gfx0 #intw,html.gfx0 #intp0,html.gfx0 #intp1,html.gfx0 #intp2{filter:saturate(1.22) contrast(1.1)}
+h1.mr{position:relative;margin:6px 0 14px;padding:0 .12em 0 1.1em;font:400 italic clamp(40px,12vw,88px)/1.05 "Racing Sans One","Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;color:transparent;transform:skewX(-9deg);isolation:isolate}
+h1.mr span{position:relative;z-index:3;display:inline-block;
+  background:conic-gradient(#fff 25%,#1b1b24 0 50%,#fff 0 75%,#1b1b24 0) 0 0/.2em .2em;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(.028em 0 0 #ffb347) drop-shadow(-.028em 0 0 #ffb347) drop-shadow(0 .028em 0 #ffb347) drop-shadow(0 -.028em 0 #ffb347) drop-shadow(0 .06em 0 #000) drop-shadow(0 0 .22em #ffb34788);
+  animation:mrChk .55s linear infinite}
+h1.mr::before{content:attr(data-t);position:absolute;left:1.1em;top:0;z-index:1;color:rgba(255,179,71,.55);-webkit-text-stroke:0;
+  text-shadow:-.16em 0 0 rgba(255,179,71,.38),-.34em 0 0 rgba(255,179,71,.2),-.56em 0 0 rgba(255,179,71,.09);filter:blur(1.5px);animation:mrGhost 1.2s ease-in-out infinite alternate}
+h1.mr::after{content:"";position:absolute;left:.9em;right:0;bottom:-.2em;height:.2em;z-index:2;
+  background:conic-gradient(#fff 25%,#15151c 0 50%,#fff 0 75%,#15151c 0) 0 0/.2em .2em;border:.03em solid #ffb347;animation:mrBand .4s linear infinite}
+h1.mr i.sl{position:absolute;left:0;top:0;bottom:0;width:1.05em;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+h1.mr i.sl b{position:absolute;right:0;height:.045em;border-radius:.03em;background:linear-gradient(90deg,transparent,#ffe27a);animation:mrStreak .5s linear infinite}
+h1.mr i.sl b:nth-child(1){top:22%;width:90%;animation-delay:-.1s}
+h1.mr i.sl b:nth-child(2){top:38%;width:60%;animation-delay:-.32s}
+h1.mr i.sl b:nth-child(3){top:54%;width:100%;animation-delay:-.21s;background:linear-gradient(90deg,transparent,#fff)}
+h1.mr i.sl b:nth-child(4){top:70%;width:70%;animation-delay:-.4s}
+h1.mr i.sl b:nth-child(5){top:84%;width:50%;animation-delay:-.05s}
+@keyframes mrChk{to{background-position:.4em 0}}
+@keyframes mrBand{to{background-position:.4em 0}}
+@keyframes mrStreak{0%{transform:translateX(35%);opacity:0}25%{opacity:1}100%{transform:translateX(-45%);opacity:0}}
+@keyframes mrGhost{from{transform:translateX(0)}to{transform:translateX(-.06em)}}
+@media (prefers-reduced-motion:reduce){h1.mr span,h1.mr::before,h1.mr::after,h1.mr i.sl b{animation:none}}
+</style>
+<style>
+/* GPS (mini-percurso) */
+#gps{position:absolute;left:auto;bottom:auto;right:14px;top:calc(46px + env(safe-area-inset-top,0px));width:clamp(112px,22vw,168px);height:clamp(112px,22vw,168px);border-radius:14px;border:2px solid #fff6;background:rgba(8,10,16,.55);box-shadow:0 2px 10px #0008}
+/* tela de loading: nome do jogo (mesmo estilo/animação do logo) em fundo preto */
+#ld{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;background:#000;overflow:hidden}
+#ld h1.mr{margin:0}
+/* página inicial leve */
+#start{position:fixed;inset:0;z-index:50;display:none;overflow:auto;background:#07090f center/cover no-repeat}
+#start.noart{background:linear-gradient(#1b0f33,#4a1d63 38%,#b03f68 66%,#ffb35c 92%)}
+#stc{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#0000,#0005 35%,#000a)}
+#stc .sg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}
+#stc button{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #fff6;background:#000b;color:#fff;border-radius:6px;cursor:pointer}
+#stc button.on{background:#ffb347;color:#1a1208;border-color:#fff}
+#stc button:disabled{opacity:.3;cursor:not-allowed}
+#stc .sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid #fff6}
+#stc .sw.on{border-color:#fff;box-shadow:0 0 0 3px #ffb347;background-color:transparent}
+#stc #st-go{font-size:18px;padding:12px 34px;border:0;border-radius:8px;background:#ffb347;color:#1a1208;margin-top:6px}
+</style>
+<svg width="0" height="0" style="position:fixed" aria-hidden="true"><filter id="paintq" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".03 .055" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="b" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="d" type="matrix" values=".80 .20 .06 0 .02  .14 .78 .08 0 .01  .10 .15 .52 0 0  0 0 0 1 0" result="w"/><feComponentTransfer in="w"><feFuncR type="gamma" amplitude="1.1" exponent="1.14" offset="0"/><feFuncG type="gamma" amplitude="1.08" exponent="1.14" offset="0"/><feFuncB type="gamma" amplitude="1.04" exponent="1.14" offset="0"/></feComponentTransfer></filter><filter id="pxq" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feComponentTransfer><feFuncR type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/><feFuncG type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/><feFuncB type="discrete" tableValues="0.0000 0.1111 0.2222 0.3333 0.4444 0.5556 0.6667 0.7778 0.8889 1.0000"/></feComponentTransfer></filter></svg>
+<canvas id="gl"></canvas>
+<img id="int" alt=""><img id="intb" alt=""><canvas id="intg"></canvas><canvas id="intd" width="2372" height="1760"></canvas><img id="intw" alt=""><img id="intp0" alt=""><img id="intp1" alt=""><img id="intp2" alt="">
+<div id="oil"></div>
+<div id="hud">
+ <div id="top"><div class="t" id="tm">0:00.0</div><div class="t" id="ov2">Posição 12º</div><div class="t" id="sp">0 km/h</div></div>
+ <canvas id="gps"></canvas><img id="mk" alt="" style="display:none">
+</div>
+<div id="zone" class="t"></div><div id="pop" class="t"></div><div id="cd" class="t"></div>
+
+<div id="ov"></div>
+<div id="ld"><h1 class="mr" data-t="MOTOR RUN"><i class="sl"><b></b><b></b><b></b><b></b><b></b></i><span>MOTOR RUN</span></h1></div>
+<div id="start">
+ <div id="stc">
+  <h1 class="mr" data-t="MOTOR RUN"><i class="sl"><b></b><b></b><b></b><b></b><b></b></i><span>MOTOR RUN</span></h1>
+  <div class="sg" id="st-who"></div>
+  <div class="sg" id="st-veh"></div>
+  <div class="sg" id="st-col"></div>
+  <div class="sg" id="st-gfx"></div>
+  <div class="sg" id="st-lv"></div>
+  <button id="st-go">COMEÇAR</button>
+  <div style="margin-top:14px;font:11px/1.45 sans-serif;color:#fff;opacity:.6;text-align:center">Modelo "1986 Ford Escort XR3" por <a href="https://sketchfab.com/EzoYEAHH" target="_blank" rel="noopener" style="color:inherit">Ezo</a> (<a href="https://sketchfab.com/3d-models/1986-ford-escort-xr3-69eb711566834234b5dfbde3c6d4ee0a" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), licença <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC-BY-4.0</a>. Adaptado (low-poly) para este jogo.<br>Modelo "1968 Volkswagen Beetle" por <a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener" style="color:inherit">Ddiaz Design</a> (<a href="https://sketchfab.com/3d-models/1968-volkswagen-beetle-969a477451ee40bb8e715ec0907d187e" target="_blank" rel="noopener" style="color:inherit">Sketchfab</a>), licença <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC-BY-NC-SA-4.0</a>. Adaptado (low-poly) para este jogo.</div>
+ </div>
+</div>
+<script>
+/* ===== Página inicial leve (sem three.js, sem fases): só escolhe as opções. O jogo pesado só é carregado ao clicar em COMEÇAR. ===== */
+(function(){
+  /* ARTE DA CAPA: cole aqui o data URI (data:image/jpeg;base64,...) da imagem estática. Vazio = fundo degradê provisório. */
+  var MENU_ART="";
+
+  var VEHS=[['moto','MOTO',0],['cb500','CB500',0],['biz','BIZ',0],['hayabusa','HAYABUSA',0],['fusca','FUSCA',1],['uno','UNO',1],['kombi','KOMBI',1],['escort','ESCORT',1],['kadett','KADETT',1]];
+  var COLS=['#b52330','#2b5fb0','#2f8a4a','#d9a62a','#e8e8e8','#222428','#c8501e','#6b3fa0','#2aa6a0',
+            'linear-gradient(135deg,#ffffff 0%,#9fb0bd 38%,#e9eff3 52%,#56626d 78%,#c7d2da 100%)',
+            'linear-gradient(135deg,#fff3b8 0%,#e0b034 35%,#8a5a00 58%,#f4cf5a 80%,#b98a1a 100%)'];
+  var COLN=['Vermelho','Azul','Verde','Amarelo','Branco','Preto','Laranja','Roxo','Turquesa','Cromado','Dourado metálico'];
+  var GFX=['ORIGINAL','PIXEL ART','CELL SHADE','QUADRINHOS','NOIR','RENASCENTISTA','REALISTA','PBR 3D'];
+  var LVS=['FASE 1 - ESTRADA','FASE 2 - CIDADE NOTURNA','FASE 3 - SERRA E MATA','FASE 4 - OFF ROAD','FASE 5 - DESERTO RALLY','SANDBOX - CIDADE LIVRE'];
+  var $=function(id){return document.getElementById(id);};
+
+  var S={lv:1,type:'moto',ci:0,who:0,gfx:0,iv:null};
+  try{
+    var o=JSON.parse(localStorage.getItem('mr_sel')||'null');
+    if(o){if(o.lv>=1&&o.lv<=6)S.lv=o.lv|0;if(o.who===0||o.who===1)S.who=o.who;if(o.ci>=0&&o.ci<COLS.length)S.ci=o.ci|0;
+      if(VEHS.some(function(v){return v[0]===o.type;}))S.type=o.type;}
+    var g=+localStorage.getItem('mr_gfx')||0;S.gfx=(g>=0&&g<=7)?g:0;
+  }catch(e){}
+  var hm=/fase([1-6])/.exec(location.hash||'');if(hm)S.lv=+hm[1];if(/sandbox/i.test(location.hash||''))S.lv=6;
+
+  function isCar(t){for(var i=0;i<VEHS.length;i++)if(VEHS[i][0]===t)return !!VEHS[i][2];return false;}
+  function mk(box,cls,txt,fn,title){var b=document.createElement('button');b.className=cls||'';if(txt)b.textContent=txt;if(title)b.title=title;b.onclick=fn;$(box).appendChild(b);return b;}
+
+  var wb=[],vb=[],cb=[],gb=[],lb=[];
+  ['LUCAS','MATEUS'].forEach(function(n,i){wb.push(mk('st-who','',n,function(){S.who=i;refresh();}));});
+  VEHS.forEach(function(v){vb.push(mk('st-veh','',v[1],function(){S.type=v[0];refresh();}));});
+  COLS.forEach(function(c,i){var b=mk('st-col','sw','',function(){S.ci=i;refresh();},COLN[i]);b.style.background=c;cb.push(b);});
+  GFX.forEach(function(n,i){gb.push(mk('st-gfx','','GRÁFICO '+n,function(){S.gfx=i;try{localStorage.setItem('mr_gfx',String(i));}catch(e){}refresh();}));});
+  LVS.forEach(function(n,i){lb.push(mk('st-lv','',n,function(){S.lv=i+1;refresh();}));});
+
+  function refresh(){
+    if(S.lv===4&&!isCar(S.type))S.type='fusca';                 // fase 4 (off road): só carros
+    wb.forEach(function(b,i){b.classList.toggle('on',S.who===i);});
+    vb.forEach(function(b,i){b.classList.toggle('on',VEHS[i][0]===S.type);b.disabled=(S.lv===4&&!VEHS[i][2]);});
+    cb.forEach(function(b,i){b.classList.toggle('on',S.ci===i);});
+    gb.forEach(function(b,i){b.classList.toggle('on',S.gfx===i);});
+    lb.forEach(function(b,i){b.classList.toggle('on',S.lv===i+1);});
+  }
+
+  var st=$('start');
+  if(MENU_ART)st.style.backgroundImage='url("'+MENU_ART+'")';else st.classList.add('noart');
+
+  function launch(auto){
+    st.style.display='none';
+    var ld=$('ld');ld.style.display='flex';
+    window.MR_SEL={type:S.type,ci:S.ci,who:S.who,iv:S.iv};window.MR_LV=S.lv;window.MR_AUTO=!!auto;
+    try{localStorage.setItem('mr_sel',JSON.stringify({lv:S.lv,type:S.type,ci:S.ci,who:S.who}));localStorage.setItem('mr_gfx',String(S.gfx));}catch(e){}
+    if(!auto){try{var AC=window.AudioContext||window.webkitAudioContext,a=new AC();if(a.resume)a.resume();window.__preAC=a;}catch(e){}}   // criado dentro do clique, para o som liberar
+    var sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    sc.onload=function(){requestAnimationFrame(function(){setTimeout(run,80);});};   // deixa a tela de loading pintar antes do trabalho pesado
+    sc.onerror=function(){ld.innerHTML='<div style="color:#fff;font:700 16px ui-monospace,monospace;text-align:center;padding:24px">Não foi possível carregar o three.js.<br>Verifique a conexão e recarregue a página.</div>';};
+    document.head.appendChild(sc);
+  }
+  function run(){
+    var ld=$('ld');
+    function fail(msg){ld.innerHTML='<div style="color:#fff;font:700 16px ui-monospace,monospace;text-align:center;padding:24px">'+msg+'</div>';}
+    var VER='1';   // aumente este número quando atualizar game.js ou peddata.txt, para forçar o navegador a baixar de novo
+    fetch('assets/data/peddata.txt?v='+VER).then(function(r){if(!r.ok)throw new Error('peddata.txt (HTTP '+r.status+')');return r.text();})
+    .then(function(txt){
+      $('peddata').textContent=txt;
+      var sc=document.createElement('script');sc.src='game.js?v='+VER;   // aqui o jogo (fase escolhida) é de fato construído
+      sc.onerror=function(){fail('Não foi possível carregar game.js.');};
+      document.body.appendChild(sc);
+    }).catch(function(e){fail('Falha ao carregar os arquivos do jogo: '+e.message+'<br>Abra o jogo por um endereço http(s) (GitHub Pages ou servidor local), não dando duplo clique no arquivo.');});
+  }
+  $('st-go').onclick=function(){launch(false);};
+
+  var cr=null;try{cr=JSON.parse(sessionStorage.getItem('mr_carry')||'null');sessionStorage.removeItem('mr_carry');}catch(e){}
+  if(cr&&cr.auto){                                               // próxima fase / troca de gráfico em corrida: pula a página inicial
+    if(cr.lv>=1&&cr.lv<=6)S.lv=cr.lv|0;if(cr.type)S.type=cr.type;if(cr.ci>=0)S.ci=cr.ci|0;if(cr.who===0||cr.who===1)S.who=cr.who;if(cr.iv!=null)S.iv=cr.iv;
+    refresh();launch(true);
+  }else{refresh();st.style.display='block';}
+})();
+</script>
+<script type="text/plain" id="peddata"></script>
+</body></html>
