@@ -1,0 +1,50 @@
+{
+  "volume": 0.5,
+  "faixas": [
+    {
+      "arquivo": "tokyo-bahia-sunset.mp3",
+      "titulo": "Tokyo Bahia Sunset",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "midnight-runner.mp3",
+      "titulo": "Midnight Runner",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "aceleracao-baiana.mp3",
+      "titulo": "Aceleração Baiana",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "pisada-do-motor.mp3",
+      "titulo": "Pisada do Motor",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "axe-baiano-cover.mp3",
+      "titulo": "Axé Baiano Cover",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "axe-baiano-spatial-sub-bass-mix.mp3",
+      "titulo": "Axé Baiano Spatial Sub-Bass Mix",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "quiet-storm-serenade.mp3",
+      "titulo": "Quiet Storm Serenade",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "pagodao-veloz.mp3",
+      "titulo": "Pagodão Veloz",
+      "artista": "secretalley"
+    },
+    {
+      "arquivo": "chaos-groove.mp3",
+      "titulo": "Chaos & Groove",
+      "artista": "secretalley"
+    }
+  ]
+}
