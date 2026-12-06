@@ -1,0 +1,14 @@
+EFEITOS SONOROS (mp3)
+
+1. Coloque os arquivos .mp3 curtos nesta pasta.
+2. Dê um nome a cada um em sfx.json:
+
+{
+  "volume": 0.8,
+  "sons": {
+    "buzina": "buzina.mp3",
+    "batida": "batida.mp3"
+  }
+}
+
+3. No código do jogo, toque com:   tocarSfx('buzina');   ou   tocarSfx('batida', 0.5);   (segundo valor = volume 0..1)
