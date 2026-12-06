@@ -1,0 +1,31 @@
+/* Motor Run — interface: HUD, overlays/botões em jogo, popups e GPS */
+#grow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+#ov .gb{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #c9a0ff88;background:#0008;color:#fff;border-radius:6px}
+#ov .gb.on{background:#c9a0ff;color:#190a2a;border-color:#fff}
+.t{text-shadow:0 2px 0 #000a,0 0 6px #000a;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#top div{font-size:clamp(14px,3.4vw,22px)}
+#zone{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:clamp(20px,5vw,40px);color:#ffe27a;opacity:0;transition:opacity .5s}
+#pop{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:clamp(16px,4vw,28px);color:#7dffb0;opacity:0}
+#cd{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(60px,18vw,130px)}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000a;text-align:center;padding:20px}
+#ov h1{margin:0;font-size:clamp(26px,7vw,48px);color:#ffb347}
+#ov p{margin:0;max-width:520px;line-height:1.5;font-size:clamp(13px,3.4vw,16px)}
+#ov{overflow-y:auto}#ov::before,#ov::after{content:'';margin:auto}#ov>*{flex-shrink:0}
+#ov img{height:min(190px,26vh);image-rendering:pixelated}
+#chrow,#vrow,#srow,#irow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+#ov .vb{font:700 14px ui-monospace,monospace;padding:8px 12px;border:2px solid #fff6;background:#0008;color:#fff;border-radius:6px}
+#ov .cb{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #ffb34788;background:#0008;color:#fff;border-radius:6px}
+#ov .cb.on{background:#ffb347;color:#1a1208;border-color:#fff}
+#ov .vb.on{background:#ffb347;color:#1a1208;border-color:#fff}
+#ov .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff6;padding:0}
+#ov .sw.on{border-color:#fff;box-shadow:0 0 0 3px #ffb347}
+#stats{font-size:13px;white-space:pre}
+#ov .ib{font:700 13px ui-monospace,monospace;padding:8px 12px;border:2px solid #7dd3ff88;background:#0008;color:#fff;border-radius:6px}
+#ov .ib.on{background:#7dd3ff;color:#06141f;border-color:#fff}
+#ov .ib:disabled{opacity:.35}
+#ov button{font:700 18px ui-monospace,monospace;padding:12px 28px;border:0;border-radius:8px;background:#ffb347;color:#1a1208}
+#ov{overflow-x:hidden}
+/* GPS (mini-percurso) */
+#gps{position:absolute;left:auto;bottom:auto;right:14px;top:calc(46px + env(safe-area-inset-top,0px));width:clamp(112px,22vw,168px);height:clamp(112px,22vw,168px);border-radius:14px;border:2px solid #fff6;background:rgba(8,10,16,.55);box-shadow:0 2px 10px #0008}
