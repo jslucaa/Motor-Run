@@ -103,8 +103,8 @@ const sph=(p,c,r,x,y,z)=>mk(SPH,p,c,r*2,r*2,r*2,x,y,z);
 const TSZ=22,DIRT=[0,0.35,0.48,0.61,0.74,0.87,1,1,1,1,1,1,1,0.97,0.96,0.95,0.94,0.92,0.91,0.9,0.7,0.8,0.7,0.6,0.3,0,0];let dirtT=0;
 // ---------- FASE 4: texturas de lama (Poly Haven, CC0) — pista (aerial_mud_1), chão (muddy_tracks), poças (brown_mud_03) e plantas rasteiras (celandine_01 + leipoldtia_schultzei) ----------
 const MUDX=(()=>{const T=(src,rep,en)=>{const im=new Image(),t=new THREE.Texture(im);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;if(en){im.onload=()=>{t.needsUpdate=true;};im.src=src;}return t;};
-  const on=LV===4||SB;   // fase 4 e sandbox (ambiente da fase 4) decodificam estas imagens
-  const o={road:T("assets/img/lama-road.webp",1,on),roadN:T("assets/img/lama-roadn.webp",1,on),roadR:T("assets/img/lama-roadr.webp",1,on),
+  const on=LV===4||SB;   // fase 4 e sandbox (ambiente da fase 4) decodificam estas imagens; na fase 1 só o piso de terra (road/roadN/roadR) da rota alternativa
+  const o={road:T("assets/img/lama-road.webp",1,on||LV===1),roadN:T("assets/img/lama-roadn.webp",1,on||LV===1),roadR:T("assets/img/lama-roadr.webp",1,on||LV===1),
     ground:T("assets/img/lama-ground.webp",1,on),pud:T("assets/img/lama-pud.webp",1,on),pudN:T("assets/img/lama-pudn.webp",1,on),pudR:T("assets/img/lama-pudr.webp",1,on),
     pln:T("assets/img/lama-pln.webp",0,on)};
   o.road.repeat.set(1.94,2.3);o.roadN.repeat.set(1.94,2.3);o.roadR.repeat.set(1.94,2.3);   // 13,6 m de largura / ~7 m por repetição; 16 m de comprimento por unidade de v
@@ -165,7 +165,7 @@ const GW=SB?9000:2800,GL=L+2800+(SB?3600:0),gpg=new THREE.PlaneGeometry(GW,GL);{
 const ground=new THREE.Mesh(gpg,gmat);if(PBR)ground.receiveShadow=true;
 ground.rotation.x=-Math.PI/2;ground.position.set(0,-1,-L/2+(SB?1800:0));scene.add(ground);
 (function(){if(LV===3){strip3();return;}const pos=[],uvs=[],idx=[],n=Math.floor((L+520+180)/6),LT=LV===5?[-1400,-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700,1400]:[-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700],m=LT.length,wg=a=>LV===5?1:a<=70?1:a>=220?0:(()=>{const x=(a-70)/150;return 1-x*x*(3-2*x);})();
-  for(let i=0;i<=n;i++){const s=-180+i*6;for(const lt of LT){const p=trackO(s,lt);pos.push(p.x,-1+(p.y+1)*wg(Math.abs(lt))-.12,p.z);uvs.push(lt/TSZ,s/TSZ);}
+  for(let i=0;i<=n;i++){const s=-180+i*6;for(const lt of LT){const p=trackO(s,lt);pos.push(p.x,-1+(p.y-hillH(s,lt)+1)*wg(Math.abs(lt))-.12,p.z);uvs.push(lt/TSZ,s/TSZ);}
     if(i<n){const k=i*m;for(let j2=0;j2<m-1;j2++)idx.push(k+j2,k+j2+1,k+j2+m,k+j2+1,k+j2+m+1,k+j2+m);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
   scene.add(new THREE.Mesh(g,ground.material));})();
@@ -196,10 +196,41 @@ sea.rotation.x=-Math.PI/2;sea.position.set(-700,-.02,-950);scene.add(sea);
   const mudT=LV===4?MUDX.road:new THREE.CanvasTexture(mdc);mudT.wrapS=mudT.wrapT=THREE.RepeatWrapping;mudT.anisotropy=8;const mudM=RM(Object.assign({map:mudT},po));
   if(LV===4&&mudM.isMeshStandardMaterial){mudM.normalMap=MUDX.roadN;mudM.normalScale=new THREE.Vector2(1.2,1.2);mudM.roughnessMap=MUDX.roadR;mudM.roughness=1;}
   TINTM.push(mudM);
+  // fase 1: piso da rota alternativa = terra da fase off road (foto) com manchas de grama; se algo falhar, cai no piso de terra antigo
+  const mAlt=(()=>{if(LV!==1)return m2;try{
+    const dc4=document.createElement('canvas');dc4.width=dc4.height=4;const dg4=dc4.getContext('2d');dg4.fillStyle='#fff';dg4.fillRect(0,0,4,4);
+    const m=RM(Object.assign({map:new THREE.CanvasTexture(dc4)},po)),std=!!m.isMeshStandardMaterial;
+    if(std){m.normalMap=MUDX.roadN;m.normalScale=new THREE.Vector2(1.1,1.1);m.roughnessMap=MUDX.roadR;m.roughness=1;}
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.mapM={value:MUDX.road};sh.uniforms.mapG={value:grassTex};sh.uniforms.uGC={value:gmat.color};
+      let f=sh.fragmentShader.replace('#include <map_fragment>',`
+#ifdef USE_MAP
+  vec2 q=vUv;float ed=abs(q.x-.5)*2.;
+  float gm=ah2(vec2(q.x*3.4,q.y*.9))*.62+ah2(vec2(q.x*8.,q.y*2.6)+4.1)*.38+.22*ed*ed*ed-.04;
+  float gk=smoothstep(.60,.70,gm);
+  vec3 mud=mix(texture2D(mapM,q*vec2(2.4,2.3)).rgb,texture2D(mapM,q.yx*vec2(.9,1.1)+vec2(.31,.77)).rgb,.3);
+  vec3 grs=texture2D(mapG,q*vec2(1.3,1.)).rgb*uGC*.95;
+  diffuseColor.rgb*=mix(mud,grs,gk);
+#endif`);
+      if(std)f=f.replace('texture2D( normalMap, vUv )','texture2D( normalMap, vUv*vec2(2.4,2.3) )').replace('texture2D( roughnessMap, vUv )','texture2D( roughnessMap, vUv*vec2(2.4,2.3) )');
+      sh.fragmentShader='uniform sampler2D mapM,mapG;uniform vec3 uGC;\nfloat ah1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat ah2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ah1(i),ah1(i+vec2(1.,0.)),f.x),mix(ah1(i+vec2(0.,1.)),ah1(i+vec2(1.,1.)),f.x),f.y);}\n'+f;};
+    m.customProgramCacheKey=()=>'altr'+(std?'S':'B');
+    TINTM.push(m);return m;}catch(e){console.error('piso da rota alternativa:',e);return m2;}})();
+  // fase 1: malhas dos morros (mesmo material do chão; a altura vem de hillH via trackO)
+  const mkHill=(sA,sB,latsOf,m)=>{const pos=[],uvs=[],idx=[],n=Math.max(1,Math.ceil((sB-sA)/3));
+    for(let i=0;i<=n;i++){const s=sA+(sB-sA)*i/n;for(const lt of latsOf(s)){const p=trackO(s,lt);pos.push(p.x,p.y,p.z);uvs.push(lt/TSZ,s/TSZ);}
+      if(i<n){const k=i*m;for(let j=0;j<m-1;j++)idx.push(k+j,k+j+1,k+j+m,k+j+1,k+j+m+1,k+j+m);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
+    scene.add(new THREE.Mesh(g,ground.material));};
   let cur=-UOFF;
   FORKS.forEach(([a,b])=>{let sa=a,sb=b;while(fork(sa)<.5957)sa++;while(fork(sb)<.5957)sb--;
+    if(HILLON)try{
+      mkHill(sa,sb,s=>{const w=Math.max(0,23.5*fork(s)-14);return Array.from({length:15},(_,j)=>-w+2*w*j/14);},15);          // morro central
+      let ca=a,cb=b;while(fork(ca)<.04)ca++;while(fork(cb)<.04)cb--;
+      mkHill(ca,cb,s=>{const c=-(19+12.5*fork(s));return Array.from({length:9},(_,j)=>c-3.4+6.8*j/8);},9);                    // morro do canteiro
+    }catch(e){console.error('morros dos atalhos:',e);}
     rib(cur,sa,s=>{const f=fork(s);return[-(RW+12.5*f),RW+12.5*f];},m1);
-    rib(sa,sb,s=>{const f=fork(s);return[-(RW+12.5*f),Math.min(0,14-23.5*f)];},m2);
+    rib(sa,sb,s=>{const f=fork(s);return[-(RW+12.5*f),Math.min(0,14-23.5*f)];},mAlt);
     rib(sa,sb,s=>{const f=fork(s);return[Math.max(0,23.5*f-14),RW+12.5*f];},m1);
     cur=sb;});
   if(LV!==5)rib(cur,LU,s=>{const f=fork(s);return[-(RW+12.5*f),RW+12.5*f];},LV===4?mudM:m1);

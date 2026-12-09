@@ -4,7 +4,7 @@
 const SBK=240,SBC={};
 const ssm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
 const gwt=a=>LV===5?1:a<=70?1:a>=220?0:1-ssm(70,220,a);          // o terreno ao lado da pista desce suavemente até o nível do chão
-const gy=LV===3?T3:((s,lat)=>-1+(elevO(s)+1)*gwt(Math.abs(lat))+(LV===2?medH(s,lat):0)+(SB&&s<-10?envH(s,lat):0));
+const gy=LV===3?T3:((s,lat)=>-1+(elevO(s)+1)*gwt(Math.abs(lat))+(LV===2?medH(s,lat):0)+hillH(s,lat)+(SB&&s<-10?envH(s,lat):0));
 function mkAcc(u){return{p:[],n:[],c:[],i:[],v:0,u:u?[]:null};}
 var ENVKEY=null;function chunk(s){const k=ENVKEY!==null?ENVKEY:Math.max(0,Math.floor(s/SBK));return SBC[k]||(SBC[k]={k,lam:mkAcc(),lit:mkAcc(),fol:mkAcc(1),tuf:mkAcc(1),pln:mkAcc(1),qvt:mkAcc(1),qv2:mkAcc(1),itt:mkAcc(1),itl:mkAcc(1),tud:mkAcc(1),stn:mkAcc(1),ps:{p:[],c:[]},pl:{p:[],c:[]},pa:{p:[],c:[]},pb:{p:[],c:[]},pc:{p:[],c:[]}});}
 // ---- geometrias unitárias (arrays simples) ----

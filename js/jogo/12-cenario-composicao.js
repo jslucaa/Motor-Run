@@ -420,6 +420,12 @@ function city2(){
     at2(d,rnd(19,25)+f,()=>treeFor(zn,false));if(!(d>-100&&d<150))at2(d+rnd(0,4),-(rnd(55,63)+f),()=>treeFor(zn,false));
     if(Math.random()<.5)at2(d+rnd(0,5),rnd(37,60)+f,()=>treeFor(zn,true));if(Math.random()<.5&&!(d>-100&&d<150))at2(d+rnd(0,5),-(rnd(66,100)+f),()=>treeFor(zn,true));}
   for(let d=-DSL+10;d<L+40;d+=rnd(18,26)){const zn=ZO[zoneAt(d)],f=12.5*fork(d);at2(d,-(19+f)+rnd(-1.2,1.2),()=>{if(urbanAt(d)>.45&&Math.random()<.6)palma(true);else arbusto();});}
+  // fase 1: árvores e arbustos sobre o morro central dos atalhos e arbustos extras no morro do canteiro
+  if(HILLON)FORKS.forEach(([a,b])=>{let sa=a,sb=b;while(fork(sa)<.5957)sa++;while(fork(sb)<.5957)sb--;
+    for(let d=sa+30;d<sb-30;d+=rnd(13,24)){const zn=ZO[zoneAt(d)],ml=Math.max(0,23.5*fork(d)-14-3.5);
+      at2(d,rnd(-ml,ml)*.8,()=>Math.random()<.45?treeFor(zn,false):arbusto());
+      if(Math.random()<.7)at2(d+rnd(4,9),rnd(-ml,ml),()=>arbusto());}
+    for(let d=sa+10;d<sb-10;d+=rnd(16,26)){const f=12.5*fork(d);at2(d,-(19+f)+rnd(-1.6,1.6),()=>arbusto());}});
   // iluminação pública nas cidades, postes e outdoors nas estradas
   for(let d=-DSL+10;d<L+40;d+=40){const f=12.5*fork(d);
     if(urbanAt(d)>.5){at2(d,-(19+f),()=>lampada(1,true));at2(d+14,15.6+f,s=>lampada(s,false));if(!(d>-100&&d<150))at2(d+14,-(53+f),s=>lampada(s,false));}

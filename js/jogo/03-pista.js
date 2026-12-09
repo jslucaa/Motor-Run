@@ -15,6 +15,19 @@ if(LV===4){FORKS.length=0;CURVES.length=0;for(let i=0;i<33;i++)CURVES.push([300+
 const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
 function fork(s){return s>LU?0:forkP(s);}   // na volta (S > LU) não há atalho de terra
 function forkP(s){let f=0;for(const[a,b]of FORKS)f=Math.max(f,ss((s-a)/100)*ss((b-s)/100));return f;}
+// ---------- fase 1: relevo dos trechos de rota alternativa ----------
+// Faixa do meio entre a rota alternativa e a via principal (a que reduz a velocidade): vira um morro, mesma forma de antes (|lat| < 23,5f-14),
+// com HILL_MED m no topo. O canteiro central (borda externa da rota alternativa, eixo em -(19+12,5f), 7 m de largura) ganha um morro menor.
+const HILLON=LV===1,HILL_MED=3.2,HILL_CAN=1.4;
+function hillH(s,lat){
+  if(!HILLON||s<0||s>LU)return 0;
+  const f=forkP(s);if(f<=0)return 0;
+  let h=0;const w=23.5*f-14;
+  if(w>0){const a=Math.abs(lat);if(a<w)h+=HILL_MED*ss((w-a)/(w*.9))*ss(w/9.5);}
+  const cd=Math.abs(lat+19+12.5*f);
+  if(cd<3.4)h+=HILL_CAN*ss((3.4-cd)/3.4)*ss(f/.5);
+  return h;
+}
 function elev3(s){if(s<0)s=0;const k=Math.min(1,s/200),b=k*k*(3-2*k)*(4.6+2.5*Math.sin(s*2*Math.PI/700)+1.5*Math.sin(s*2*Math.PI/310+1));
   return b+105*Math.pow(Math.min(1,Math.max(0,(s-5500)/155)),1.5)+(s>6300?26*ss((s-6300)/5200)+2.5*Math.sin(s/230)*ss((s-6300)/400):0);}
 // altura do terreno: vale/floresta, morro com túnel (s 5698-6196), depois encosta (direita sobe, esquerda = despenhadeiro)
@@ -51,7 +64,7 @@ function medH(s,lat){if(LV!==2||lat>=-14||lat<=-22||s<-140||s>LU-330)return 0;le
 function trackO(s,lat){
   if(s<0)return{x:lat,z:-s,ph:0,y:medH(s,lat)};
   s=Math.min(s,L+540);const f=s/STEP,i=Math.floor(f),t=f-i,ph=phiO(s);
-  return {x:TX[i]+(TX[i+1]-TX[i])*t+Math.cos(ph)*lat,z:TZ[i]+(TZ[i+1]-TZ[i])*t+Math.sin(ph)*lat,ph,y:elevO(s)+medH(s,lat)};
+  return {x:TX[i]+(TX[i+1]-TX[i])*t+Math.cos(ph)*lat,z:TZ[i]+(TZ[i+1]-TZ[i])*t+Math.sin(ph)*lat,ph,y:elevO(s)+medH(s,lat)+hillH(s,lat)};
 }
 // ---------- RETORNO EM U (Brasília) + PISTA DE VOLTA ----------
 // S = distância percorrida na corrida. Na ida S = u (posição ao longo da pista principal). Em S = LU a pista principal faz um
