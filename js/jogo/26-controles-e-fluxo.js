@@ -41,7 +41,7 @@ function applyVehicle(){
 }
 function menu(){
   if(LV===4&&!VEH[PV.type].car)PV.type=Object.keys(VEH).find(k=>VEH[k].car);
-  INT.menu=true;INT.tr=0;INT.ov=-1;$('int').style.display='none';$('intb').style.display='none';$('intg').style.display='none';$('intd').style.display='none';for(const id of['intw','intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'])$(id).style.display='none';UW.vis=0;KW.vis=0;INT.ds='x';
+  INT.menu=true;INT.tr=0;INT.ov=-1;$('int').style.display='none';$('intb').style.display='none';$('intg').style.display='none';$('intd').style.display='none';for(const id of['intw'].concat(KE))$(id).style.display='none';UW.vis=0;KW.vis=0;INT.ds='x';
   if(window.MR_SEL)return;   // a página inicial leve já escolheu tudo
   const vb=Object.keys(VEH).filter(k=>LV!==4||VEH[k].car).map(k=>`<button class="vb" data-v="${k}">${VEH[k].n}</button>`).join('');
   const sw=CSW.map((c,i)=>`<button class="sw" data-c="${i}" style="background:${c}"></button>`).join('');

@@ -36,13 +36,14 @@ function unoStep(dt,show){
   for(let i=0;i<3;i++){const o=i===UW.pose?UW.fade:(i===UW.prev?1:0);if(UW.op[i]!==o){UW.op[i]=o;$('intp'+i).style.opacity=o<.01?'0':o.toFixed(3);}}
 }
 // ---------- Kadett do Lucas: interior em camadas (sprite stacking): interior -> mostradores -> volante -> jogador (8 poses) ----------
-// p = números dos arquivos kadett-piloto-N na ORDEM do movimento, da esquerda para a direita: 2 = curva totalmente à esquerda, 8 = começo da curva à esquerda,
-// 3 = reto, 4..7 = curva à direita crescendo, 1 = curva totalmente à direita. Para reordenar, basta trocar os números da lista p (não precisa renomear arquivos).
-// n  = quadro "reto" (posição na lista, começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
-// max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1
-const KADL={w:"assets/img/kadett-volante.webp",p:[2,8,3,4,5,6,7,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:2,hx:420,hy:553,ws:270,max:48,th:[-24,-8,8,17,26,35,44]};
-const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'];
-const KW={a:0,v:0,pose:2,tg:2,prev:-1,fade:1,hold:0,vis:0,top:null,op:[0,0,1,0,0,0,0,0]};
+// p = números dos arquivos kadett-piloto-N na ORDEM do movimento, da esquerda para a direita:
+//   8 = SÓ no drift para a esquerda | 2 = curva totalmente à esquerda | 11, 10 = esquerda crescendo (10 é a mais perto do reto)
+//   3 = reto | 4, 5, 6, 7, 9 = direita crescendo | 1 = curva totalmente à direita.   Para reordenar, troque os números da lista p (não precisa renomear arquivos).
+// n  = posição do quadro "reto" na lista (começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
+// max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1 (o primeiro, -999, é o do drift)
+const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7,9,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29,36,43]};
+const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8','intp9','intp10'];
+const KW={a:0,v:0,pose:4,tg:4,prev:-1,fade:1,hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0,0,0]};
 function kadPrep(){
   const on=PV.type==='kadett'&&!PV.who;
   // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
@@ -51,7 +52,7 @@ function kadPrep(){
     if(on){e.src=KADL.p[i];warmImg(e);e.style.display='none';e.style.opacity=i===KADL.n?'1':'0';}
     else if(i>2){e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});   // os 3 primeiros são do Uno (unoPrep cuida deles)
   if(on){const w=$('intw');w.src=KADL.w;warmImg(w);w.style.display='none';w.style.transform='';}
-  KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.prev=-1;KW.fade=1;KW.hold=0;KW.vis=0;KW.top=null;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
+  KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.prev=-1;KW.fade=1;KW.hold=0;KW.vis=0;KW.top=null;KW.dl=0;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
 }
 // mesma ideia do Uno: volante com inércia (mola + amortecimento atrás do comando de curva P.stI) e o jogador acompanha o giro.
 // Como são 8 quadros, o jogador passa pelos quadros intermediários um a um (vira uma pequena animação de braços) em vez de pular.
@@ -65,10 +66,14 @@ function kadStep(dt,show){
     KW.v+=(170*(tg-KW.a)-20*KW.v+sh*14)*sd;KW.a+=KW.v*sd;}
   KW.a=clamp(KW.a,-MAX*1.35,MAX*1.35);const deg=KW.a*180/Math.PI;
   $('intw').style.transform='rotate('+deg.toFixed(2)+'deg)';
+  // drift para a esquerda (Espaço segurado + volante à esquerda): só aí aparece o quadro 8 (primeiro da lista); sai dele com histerese
+  const dr=P.dr||0;KW.dl=KW.dl?(dr>.2&&deg<-4?1:0):(dr>.35&&deg<-10?1:0);
   // quadro-alvo pelo ângulo do volante (com histerese de 2° para não tremer no limite)
   const TH=KADL.th;let t=KW.tg;
-  while(t<TH.length&&deg>=TH[t]+2)t++;
-  while(t>0&&deg<TH[t-1]-2)t--;
+  if(KW.dl)t=0;else{
+    if(t===0)t=1;
+    while(t<TH.length&&deg>=TH[t]+2)t++;
+    while(t>1&&deg<TH[t-1]-2)t--;}
   KW.tg=t;
   // anda um quadro por vez até o alvo; o quadro novo entra POR CIMA do antigo (que fica 100% opaco até o novo fechar, sem buraco de transparência)
   KW.hold=Math.max(0,KW.hold-dt);
