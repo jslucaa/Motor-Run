@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-monospace,"Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#int,#intb,#intg,#intd,#intw,#intp0,#intp1,#intp2{position:fixed;left:0;top:0;display:none;pointer-events:none;max-width:none;user-select:none;-webkit-user-drag:none}
-html.pxon #int,html.pxon #intb,html.pxon #intg,html.pxon #intd,html.pxon #intw,html.pxon #intp0,html.pxon #intp1,html.pxon #intp2{filter:url(#pxq)}
+#int,#intb,#intg,#intd,#intw,#intp0,#intp1,#intp2,#intp3,#intp4,#intp5,#intp6,#intp7{position:fixed;left:0;top:0;display:none;pointer-events:none;max-width:none;user-select:none;-webkit-user-drag:none}
+html.pxon #int,html.pxon #intb,html.pxon #intg,html.pxon #intd,html.pxon #intw,html.pxon #intp0,html.pxon #intp1,html.pxon #intp2,html.pxon #intp3,html.pxon #intp4,html.pxon #intp5,html.pxon #intp6,html.pxon #intp7{filter:url(#pxq)}
 #oil{position:fixed;inset:0;display:none;pointer-events:none;mix-blend-mode:multiply;background-color:#fbf0d6}html.gfx5 #oil{display:block}
-html.gfx0 #gl,html.gfx0 #int,html.gfx0 #intb,html.gfx0 #intg,html.gfx0 #intw,html.gfx0 #intp0,html.gfx0 #intp1,html.gfx0 #intp2{filter:saturate(1.22) contrast(1.1)}
+html.gfx0 #gl,html.gfx0 #int,html.gfx0 #intb,html.gfx0 #intg,html.gfx0 #intw,html.gfx0 #intp0,html.gfx0 #intp1,html.gfx0 #intp2,html.gfx0 #intp3,html.gfx0 #intp4,html.gfx0 #intp5,html.gfx0 #intp6,html.gfx0 #intp7{filter:saturate(1.22) contrast(1.1)}
