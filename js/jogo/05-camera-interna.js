@@ -36,10 +36,11 @@ function unoStep(dt,show){
   for(let i=0;i<3;i++){const o=i===UW.pose?UW.fade:(i===UW.prev?1:0);if(UW.op[i]!==o){UW.op[i]=o;$('intp'+i).style.opacity=o<.01?'0':o.toFixed(3);}}
 }
 // ---------- Kadett do Lucas: interior em camadas (sprite stacking): interior -> mostradores -> volante -> jogador (8 poses) ----------
-// Os quadros kadett-piloto-1 ... 8 estão EM ORDEM de movimento: 1 = curva forte à esquerda, 3 = reto, 8 = curva forte à direita.
+// p = números dos arquivos kadett-piloto-N na ORDEM do movimento, da esquerda para a direita: 2 = curva totalmente à esquerda, 8 = começo da curva à esquerda,
+// 3 = reto, 4..7 = curva à direita crescendo, 1 = curva totalmente à direita. Para reordenar, basta trocar os números da lista p (não precisa renomear arquivos).
 // n  = quadro "reto" (posição na lista, começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
 // max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1
-const KADL={w:"assets/img/kadett-volante.webp",p:[1,2,3,4,5,6,7,8].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:2,hx:420,hy:553,ws:270,max:48,th:[-24,-8,8,17,26,35,44]};
+const KADL={w:"assets/img/kadett-volante.webp",p:[2,8,3,4,5,6,7,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:2,hx:420,hy:553,ws:270,max:48,th:[-24,-8,8,17,26,35,44]};
 const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'];
 const KW={a:0,v:0,pose:2,tg:2,prev:-1,fade:1,hold:0,vis:0,top:null,op:[0,0,1,0,0,0,0,0]};
 function kadPrep(){
