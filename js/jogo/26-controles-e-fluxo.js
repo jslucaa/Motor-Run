@@ -37,11 +37,11 @@ function applyVehicle(){
   const V=VEH[PV.type];PV.car=V.car;MAXSP=V.top;ACC=V.acc;TURN=V.turn;PV.cam=V.car?1.6:0;PV.ch=V.car?.5:0;
   if(!V.car){buildTex(BIKEIMG[bkey()],CCOL[PV.ci],BIKEMETA[bkey()],swapBike());TEXB=null;if(PV.type==='hayabusa'){TEXB={};if(PV.who)buildTex(bikeImg2,CCOL[PV.ci],BMETA2.hayabusa2b,0,TEXB);else buildTex(bikeImg3,CCOL[PV.ci],BMETA3.hayabusab,0,TEXB);}{const bp=BIKEMETA[bkey()].p,wv=bp?bp.wh:[.38,.65,.115,79];pSpr.userData.u.uWh.value.set(wv[0],wv[1],wv[2],wv[3]);}pSpr.userData.k='';setView('rear',0);$('mk').src=TEX.rear0.url;pSpr.visible=true;pCar.visible=false;pCarW.visible=false;
     {const BS=PV.who?BINTIMG2:BINTIMG;$('int').src=BS[PV.type];if(BS[PV.type+'b'])$('intb').src=BS[PV.type+'b'];else $('intb').removeAttribute('src');warmImg($('int'));warmImg($('intb'));intLayout();fxPrep();}}
-  else{TEXB=null;PV.views=carViews(PV.type,PV.ci,0,-1,1,PV.who);pCar.userData.cs=CWID[PV.type]/PV.views.base.back.width;pCar.userData.k='';pSpr.visible=false;pCar.visible=true;pCarW.visible=true;$('int').src=(PV.who?INTIMG2:INTIMG)[PV.type];warmImg($('int'));unoPrep();intLayout();$('mk').src=frameTex(PV.views,'back',0).full.toDataURL();}
+  else{TEXB=null;PV.views=carViews(PV.type,PV.ci,0,-1,1,PV.who);pCar.userData.cs=CWID[PV.type]/PV.views.base.back.width;pCar.userData.k='';pSpr.visible=false;pCar.visible=true;pCarW.visible=true;$('int').src=(PV.who?INTIMG2:INTIMG)[PV.type];warmImg($('int'));unoPrep();kadPrep();intLayout();$('mk').src=frameTex(PV.views,'back',0).full.toDataURL();}
 }
 function menu(){
   if(LV===4&&!VEH[PV.type].car)PV.type=Object.keys(VEH).find(k=>VEH[k].car);
-  INT.menu=true;INT.tr=0;INT.ov=-1;$('int').style.display='none';$('intb').style.display='none';$('intg').style.display='none';$('intd').style.display='none';for(const id of['intw','intp0','intp1','intp2'])$(id).style.display='none';UW.vis=0;INT.ds='x';
+  INT.menu=true;INT.tr=0;INT.ov=-1;$('int').style.display='none';$('intb').style.display='none';$('intg').style.display='none';$('intd').style.display='none';for(const id of['intw','intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'])$(id).style.display='none';UW.vis=0;KW.vis=0;INT.ds='x';
   if(window.MR_SEL)return;   // a página inicial leve já escolheu tudo
   const vb=Object.keys(VEH).filter(k=>LV!==4||VEH[k].car).map(k=>`<button class="vb" data-v="${k}">${VEH[k].n}</button>`).join('');
   const sw=CSW.map((c,i)=>`<button class="sw" data-c="${i}" style="background:${c}"></button>`).join('');

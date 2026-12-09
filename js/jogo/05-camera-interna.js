@@ -35,6 +35,47 @@ function unoStep(dt,show){
    UW.fade=Math.min(1,UW.fade+dt/.09);if(UW.fade>=1)UW.prev=-1;}
   for(let i=0;i<3;i++){const o=i===UW.pose?UW.fade:(i===UW.prev?1:0);if(UW.op[i]!==o){UW.op[i]=o;$('intp'+i).style.opacity=o<.01?'0':o.toFixed(3);}}
 }
+// ---------- Kadett do Lucas: interior em camadas (sprite stacking): interior -> mostradores -> volante -> jogador (8 poses) ----------
+// Os quadros kadett-piloto-1 ... 8 estão EM ORDEM de movimento: 1 = curva forte à esquerda, 3 = reto, 8 = curva forte à direita.
+// n  = quadro "reto" (posição na lista, começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
+// max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1
+const KADL={w:"assets/img/kadett-volante.webp",p:[1,2,3,4,5,6,7,8].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:2,hx:420,hy:553,ws:270,max:48,th:[-24,-8,8,17,26,35,44]};
+const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'];
+const KW={a:0,v:0,pose:2,tg:2,prev:-1,fade:1,hold:0,vis:0,top:null,op:[0,0,1,0,0,0,0,0]};
+function kadPrep(){
+  const on=PV.type==='kadett'&&!PV.who;
+  // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
+  {let ant=$('intw');for(const id of KE){ant.after($(id));ant=$(id);}}
+  KE.forEach((id,i)=>{const e=$(id);
+    if(on){e.src=KADL.p[i];warmImg(e);e.style.display='none';e.style.opacity=i===KADL.n?'1':'0';}
+    else if(i>2){e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});   // os 3 primeiros são do Uno (unoPrep cuida deles)
+  if(on){const w=$('intw');w.src=KADL.w;warmImg(w);w.style.display='none';w.style.transform='';}
+  KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.prev=-1;KW.fade=1;KW.hold=0;KW.vis=0;KW.top=null;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
+}
+// mesma ideia do Uno: volante com inércia (mola + amortecimento atrás do comando de curva P.stI) e o jogador acompanha o giro.
+// Como são 8 quadros, o jogador passa pelos quadros intermediários um a um (vira uma pequena animação de braços) em vez de pular.
+function kadStep(dt,show){
+  const EL=['intw'].concat(KE);
+  if(!show){if(KW.vis){KW.vis=0;for(const id of EL)$(id).style.display='none';}return;}
+  if(!KW.vis){KW.vis=1;for(const id of EL)$(id).style.display='block';}
+  const run=state==='run'||state==='count'||state==='slide',MAX=KADL.max*Math.PI/180,tg=run?clamp(P.stI||0,-1,1)*MAX:0;
+  const h=Math.min(dt,.05),n=Math.max(1,Math.ceil(h/.008)),sd=h/n,now=performance.now()/1000;
+  for(let i=0;i<n;i++){const sh=(Math.sin(now*47+i)+Math.sin(now*31))*(.9*Math.min(1,P.wob||0)+((P.zz===1&&P.sp>3)?.35:0));
+    KW.v+=(170*(tg-KW.a)-20*KW.v+sh*14)*sd;KW.a+=KW.v*sd;}
+  KW.a=clamp(KW.a,-MAX*1.35,MAX*1.35);const deg=KW.a*180/Math.PI;
+  $('intw').style.transform='rotate('+deg.toFixed(2)+'deg)';
+  // quadro-alvo pelo ângulo do volante (com histerese de 2° para não tremer no limite)
+  const TH=KADL.th;let t=KW.tg;
+  while(t<TH.length&&deg>=TH[t]+2)t++;
+  while(t>0&&deg<TH[t-1]-2)t--;
+  KW.tg=t;
+  // anda um quadro por vez até o alvo; o quadro novo entra POR CIMA do antigo (que fica 100% opaco até o novo fechar, sem buraco de transparência)
+  KW.hold=Math.max(0,KW.hold-dt);
+  if(KW.pose!==t&&KW.hold<=0){KW.prev=KW.pose;KW.pose+=t>KW.pose?1:-1;KW.fade=0;KW.hold=.06;
+    if(!KW.top)KW.top=$(KE[KE.length-1]);const ne=$(KE[KW.pose]);if(KW.top!==ne){KW.top.after(ne);KW.top=ne;}}
+  KW.fade=Math.min(1,KW.fade+dt/.05);if(KW.fade>=1)KW.prev=-1;
+  for(let i=0;i<KE.length;i++){const o=i===KW.pose?KW.fade:(i===KW.prev?1:0);if(KW.op[i]!==o){KW.op[i]=o;$(KE[i]).style.opacity=o<.01?'0':o.toFixed(3);}}
+}
 let _iv0=0;try{_iv0=+localStorage.getItem('mr_iv')||0;}catch(e){}
 const INT={ready:false,menu:true,tr:0,pm:0,ov:0,c3:null,lens:0,fov:60,hn:0,xn:0,hf:78*Math.PI/180,iw:1186,ih:880,k:2,iv0:_iv0,dip:0};
 function intLayout(){
@@ -42,8 +83,8 @@ function intLayout(){
   const M=INTM[PV.type],W=innerWidth,H=innerHeight,s=Math.max(W/INT.iw,H/INT.ih)*(M.k||1),dw=INT.iw*s,dh=INT.ih*s,ax=W<H*1.1?(M.pa==null?.4:M.pa):.5,im=$('int');
   // motos (M.k<1): arte reduzida, colada no canto inferior esquerdo (as bordas cortadas do piloto coincidem com as da tela)
   const l=M.k?(dw>W?(W-dw)*(M.pa==null?.4:M.pa):0):(W-dw)*ax,t=M.k?(dh>H?(H-dh)*(M.ta==null?.12:M.ta):H-dh):(H-dh)*(M.ta==null?.45:M.ta);
-  INT.l=l;INT.t=t;INT.s=dw/INT.iw;for(const e of [im,$('intb'),$('intg'),$('intd'),$('intp0'),$('intp1'),$('intp2')]){e.style.width=dw+'px';e.style.height=dh+'px';e.style.left=l+'px';e.style.top=t+'px';}
-  {const w=$('intw'),sz=UNOL.ws*INT.s;w.style.width=w.style.height=sz+'px';w.style.left=(l+UNOL.hx*INT.s-sz/2)+'px';w.style.top=(t+UNOL.hy*INT.s-sz/2)+'px';}
+  INT.l=l;INT.t=t;INT.s=dw/INT.iw;for(const e of [im,$('intb'),$('intg'),$('intd')].concat(KE.map($))){e.style.width=dw+'px';e.style.height=dh+'px';e.style.left=l+'px';e.style.top=t+'px';}
+  {const R=(PV.type==='kadett'&&!PV.who)?KADL:UNOL,w=$('intw'),sz=R.ws*INT.s;w.style.width=w.style.height=sz+'px';w.style.left=(l+R.hx*INT.s-sz/2)+'px';w.style.top=(t+R.hy*INT.s-sz/2)+'px';}
   const f=dw/(2*Math.tan(INT.hf/2));              // distância focal em px, igual à da arte (cover)
   INT.fov=2*Math.atan(H/2/f)*180/Math.PI;
   INT.hn=1-2*(t+M.h*dh)/H;                          // horizonte (NDC y)

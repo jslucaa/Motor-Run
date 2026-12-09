@@ -185,6 +185,7 @@ function update(dt){
     if(INT.ov!==OV){INT.ov=OV;const o=OV>=1?'':String(OV);for(const e of['int','intb','intg','intd'])$(e).style.opacity=o;}
     if(gx)fxDraw(bb?'b':'n');}
   unoStep(dt,IVA&&INT.ds==='n'&&PV.type==='uno'&&!PV.who);
+  kadStep(dt,IVA&&INT.ds==='n'&&PV.type==='kadett'&&!PV.who);
   if(INT.hood)INT.hood.visible=!!IVA;
   if(IVA){
     {const show=!!PV.car&&PV.type!=='kombi';let H=INT.hood;
@@ -257,7 +258,7 @@ function applyNight(){
   for(const o of opps){if(o.g){set(o.g.material);if(o.gw)set(o.gw.material);}}
   for(const o of onc){if(o.g){set(o.g.material);if(o.gw)set(o.gw.material);}}
   if(pSpr)set(pSpr.material);if(pCar){set(pCar.material);set(pCarW.material);}
-  {const q=PX.m===1?'url(#pxq) ':PX.m===5?'url(#paintq) ':PX.m>=6?'contrast(1.06) saturate(1.08) ':'',nz=PX.m===4?'grayscale(1) contrast(1.35) ':'',bf=(nt>.01||WX.w>.01)?'brightness('+((1-.55*nt)*(1-.1*WX.w)).toFixed(3)+')':'';$('int').style.filter=$('intb').style.filter=$('intg').style.filter=(q+nz+bf)||'none';for(const id of['intw','intp0','intp1','intp2'])$(id).style.filter=(q+nz+bf)||'none';$('intd').style.filter=(PX.m===5?'sepia(.3) saturate(.8)':PX.m>=6?'contrast(1.06) saturate(1.08)':q.trim())||'none';}
+  {const q=PX.m===1?'url(#pxq) ':PX.m===5?'url(#paintq) ':PX.m>=6?'contrast(1.06) saturate(1.08) ':'',nz=PX.m===4?'grayscale(1) contrast(1.35) ':'',bf=(nt>.01||WX.w>.01)?'brightness('+((1-.55*nt)*(1-.1*WX.w)).toFixed(3)+')':'';$('int').style.filter=$('intb').style.filter=$('intg').style.filter=(q+nz+bf)||'none';for(const id of['intw','intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7'])$(id).style.filter=(q+nz+bf)||'none';$('intd').style.filter=(PX.m===5?'sepia(.3) saturate(.8)':PX.m>=6?'contrast(1.06) saturate(1.08)':q.trim())||'none';}
 }
 const AIRON=LV>=3||SB;
 function duneH(s,x,z){if(LV!==5&&!SB)return 0;const k=Math.floor((SB?uOf(s):s)/RKN);let h=0;

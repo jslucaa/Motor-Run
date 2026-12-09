@@ -29,7 +29,7 @@ function mirrorsDraw(){
 // GAUGE: posição/tamanho medidos em cima de cada sprite (L = Lucas, M = Mateus). lc = cor da luz do painel à noite.
 // LITR: regiões do painel original (marcas, mostradores pequenos) que acendem à noite; só pixels claros e pouco saturados
 // (números/marcas), então mãos, volante e plástico escuro nunca são afetados.
-const LITR={"L":{"fusca":[[490,490,40,40]],"escort":[[358,470,170,52]],"kadett":[[358,470,170,52]],"uno":[[359,471,165,56]],"cb500":[[575,498,172,70]],"hayabusa":[[600,455,232,122]],"hayabusab":[[600,455,232,122]]},"M":{"fusca":[[493,490,40,40]],"escort":[[362,471,170,52]],"kadett":[[364,471,170,52]],"uno":[[365,472,170,52]],"cb500":[[575,498,172,70]],"hayabusa":[[592,454,232,122]],"hayabusab":[[592,454,232,122]]}};
+const LITR={"L":{"fusca":[[490,490,40,40]],"escort":[[358,470,170,52]],"kadett":[[358,470,165,56]],"uno":[[359,471,165,56]],"cb500":[[575,498,172,70]],"hayabusa":[[600,455,232,122]],"hayabusab":[[600,455,232,122]]},"M":{"fusca":[[493,490,40,40]],"escort":[[362,471,170,52]],"kadett":[[364,471,170,52]],"uno":[[365,472,170,52]],"cb500":[[575,498,172,70]],"hayabusa":[[592,454,232,122]],"hayabusab":[[592,454,232,122]]}};
 const LIT={};
 function gaugeAng(g,v){return(g.a0+g.sw*Math.min(1,Math.max(0,v/g.mx)))*Math.PI/180;}
 function gHex(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];}
