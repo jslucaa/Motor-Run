@@ -16,8 +16,9 @@ const SUSC={
  bike: {fh:2.0,zh:.34,fp:1.7, zp:.28,fr:2.2, zr:.30,kp:.0030,kr:-.0022,hm:.06,pm:.050,rm:.06, pv:.50}};
 function susNew(){return{h:0,hv:0,p:0,pv:0,r:0,rv:0,py:0,pw:0,pyw:0,pvl:0,pp:0,ppr:0,aL:0,aT:0,ok:0};}
 function susKick(S,vz,vp,vr){if(!S)return;S.hv+=vz||0;S.pv+=vp||0;S.rv+=vr||0;}   // pancada (batida/aterrissagem): empurra a carroceria
-function susStep(S,K,dt,wy,yaw,spd,pitch,rough){
+function susStep(S,K,dt,wy,yaw,spd,pitch,rough,gp,gr){
   if(!(dt>0))return;
+  const gpk=gp||0,grk=gr||0;   // inclinação do plano formado pelas 4 rodas (só o jogador passa isso; NPCs não)
   if(!S.ok||dt>.3||Math.abs(wy-S.py)>1.6){S.ok=1;S.py=wy;S.pw=0;S.pyw=yaw;S.pvl=spd;S.pp=pitch;S.ppr=0;return;}   // teleporte/primeiro quadro: só sincroniza
   const wv=(wy-S.py)/dt,dv=clamp(wv-S.pw,-14,14);S.py=wy;S.pw=wv;
   S.hv-=dv*.30;                                           // o solo sobe/desce de repente e a carroceria demora a acompanhar (compressão/extensão)
@@ -29,7 +30,7 @@ function susStep(S,K,dt,wy,yaw,spd,pitch,rough){
   S.aL+=(clamp((spd-S.pvl)/dt,-45,45)-S.aL)*f;S.pvl=spd;
   const vib=rough*Math.min(1,spd/35)+(spd<2?.12:0);       // vibração do piso / motor em marcha lenta
   if(vib>0){const q=Math.min(1,dt*60);S.hv+=(Math.random()-.5)*.11*vib*q;S.rv+=(Math.random()-.5)*.035*vib*q;S.pv+=(Math.random()-.5)*.02*vib*q;}
-  const wh=6.2832*K.fh,wp=6.2832*K.fp,wr=6.2832*K.fr,pt=clamp(K.kp*S.aL,-K.pm,K.pm),rt=clamp(K.kr*S.aT,-K.rm,K.rm);
+  const wh=6.2832*K.fh,wp=6.2832*K.fp,wr=6.2832*K.fr,pt=clamp(K.kp*S.aL,-K.pm,K.pm)+gpk,rt=clamp(K.kr*S.aT,-K.rm,K.rm)+grk;
   const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
   for(let i=0;i<n;i++){
     S.hv+=(-wh*wh*S.h-2*K.zh*wh*S.hv)*h;S.h+=S.hv*h;
@@ -37,9 +38,36 @@ function susStep(S,K,dt,wy,yaw,spd,pitch,rough){
     S.rv+=(wr*wr*(rt-S.r)-2*K.zr*wr*S.rv)*h;S.r+=S.rv*h;}
   // batentes de fim de curso (com um pouco de rebote)
   if(S.h<-K.hm){S.h=-K.hm;if(S.hv<0)S.hv*=-.25;}else if(S.h>K.hm*.8){S.h=K.hm*.8;if(S.hv>0)S.hv*=-.25;}
-  const pl=K.pm*1.6,rl=K.rm*1.6;
+  const pl=K.pm*1.6+Math.abs(gpk),rl=K.rm*1.6+Math.abs(grk);
   if(S.p<-pl){S.p=-pl;if(S.pv<0)S.pv*=-.25;}else if(S.p>pl){S.p=pl;if(S.pv>0)S.pv*=-.25;}
   if(S.r<-rl){S.r=-rl;if(S.rv<0)S.rv*=-.25;}else if(S.r>rl){S.r=rl;if(S.rv>0)S.rv*=-.25;}}
 const PS=susNew();   // suspensão do jogador (o jogador é um sprite 2D: o efeito aparece como achatamento/inclinação do sprite e movimento da câmera)
 const pK=()=>PV.car?(SUSC[PV.type]||SUSC.car):SUSC.bike;
 function susVis(S){const y=clamp(1+S.h*.75-S.p*.9,.9,1.08);return{y,x:1-(y-1)*.45};}   // comprime/agacha = sprite mais baixo; mergulho = mais alto
+
+// ================= SUSPENSÃO RODA POR RODA (jogador) =================
+// Em vez de olhar só a altura do chão no centro do carro, o jogo mede o terreno sob CADA roda (4 nas rodas de carro, 2 na moto).
+// Com as 4 alturas calculamos: dm = quanto a carroceria sobe/desce (média das rodas), gp = arfagem e gr = rolagem do plano formado pelas rodas.
+// Resultado: com só uma roda (ou só um lado) numa elevação, o carro se inclina daquele lado em vez de subir inteiro.
+// WGEO[tipo] = [distância entre eixos, bitola] em metros (a moto tem as rodas em linha: sem rolagem).
+const WGEO={car:[2.45,1.40],kombi:[2.40,1.50],fusca:[2.40,1.30],uno:[2.36,1.40],escort:[2.40,1.40],kadett:[2.52,1.40],bike:[1.30,0]};
+const WHL={on:0,dm:0,gp:0,gr:0,h:[0,0,0,0]};   // h = alturas relativas (m) das rodas: frente-esq, frente-dir, trás-esq, trás-dir
+function wheelsSample(B,y0,hd,dt){
+  const W=WHL;W.on=0;W.dm=W.gp=W.gr=0;
+  if(!(dt>0)||P.dk||(state!=='run'&&state!=='count'&&state!=='slide'))return W;   // no viaduto o chão sob as rodas é o tabuleiro: não mexe
+  const G=PV.car?(WGEO[PV.type]||WGEO.car):WGEO.bike,L=G[0],T=G[1];
+  const fx=Math.sin(hd),fz=-Math.cos(hd),rx=Math.cos(hd),rz=Math.sin(hd);                 // frente e direita do veículo (mundo)
+  const tfx=Math.sin(B.ph),tfz=-Math.cos(B.ph),trx=Math.cos(B.ph),trz=Math.sin(B.ph);    // frente e direita da pista
+  const dun=(LV===5||SB),hub=(LV===2&&SB);
+  const H=(a,b)=>{const ox=fx*a+rx*b,oz=fz*a+rz*b,x=B.x+ox,z=B.z+oz,t=track(P.s+ox*tfx+oz*tfz,P.lat+ox*trx+oz*trz);
+    return t.y+(hub?hubDy1(x,z):0)+(dun?duneH(P.s,x,z):0);};
+  const hc=y0+(hub?hubDyH(B.x,B.z,hd):0)+(dun?duneH(P.s,B.x,B.z):0);                     // altura que o jogo já usava (centro do carro)
+  const a=L/2,b=T/2;let fl,fr,bl,br;
+  if(PV.car){fl=H(a,-b)-hc;fr=H(a,b)-hc;bl=H(-a,-b)-hc;br=H(-a,b)-hc;}
+  else{fl=fr=H(a,0)-hc;bl=br=H(-a,0)-hc;}
+  if(!(isFinite(fl)&&isFinite(fr)&&isFinite(bl)&&isFinite(br)))return W;
+  W.h[0]=fl;W.h[1]=fr;W.h[2]=bl;W.h[3]=br;
+  W.dm=clamp((fl+fr+bl+br)/4,-.10,.6);                                                  // a carroceria nunca afunda mais de 10 cm abaixo do chão do centro (cristas)
+  W.gp=clamp(Math.atan(((fl+fr)-(bl+br))/(2*L)),-.22,.22);
+  W.gr=PV.car?clamp(Math.atan(((fr+br)-(fl+bl))/(2*T)),-.26,.26):0;                     // + = lado direito mais alto (topo do carro vai para a esquerda)
+  W.on=1;return W;}

@@ -311,6 +311,7 @@ function terrSlope(B,gY,hd,dt){
   if(SB||LV===5){const h=(x,z)=>(SB?hubDy1(x,z):0)+duneH(P.s,x,z),d=2.4,w=1.0;
     ts=clamp((h(B.x+fx*d,B.z+fz*d)-h(B.x-fx*d,B.z-fz*d))/(2*d),-.8,.8);
     tr=clamp(Math.atan((h(B.x+rx*w,B.z+rz*w)-h(B.x-rx*w,B.z-rz*w))/(2*w)),-.3,.3);}
+  tr=0;   // rolagem do terreno: agora vem do plano das 4 rodas (wheelsSample, em 22-suspensao.js)
   let t=ts;
   if(dt>0&&TSL.y!==null){const dx=B.x-TSL.x,dz=B.z-TSL.z,dist=Math.hypot(dx,dz),dy=gY-TSL.y;
     if(dist>.03&&dist<10&&Math.abs(dy)<3){const sg=(dx*fx+dz*fz)>=0?1:-1,tm=clamp(dy/dist*sg,-.8,.8),wm=clamp((dist/dt-1)/3,0,1);t=ts+(tm-ts)*wm;}}

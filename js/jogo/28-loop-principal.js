@@ -165,7 +165,8 @@ function update(dt){
   sea.visible=uOf(P.s)<1700;
   // câmera atrás da moto, seguindo a curva
   if(state!=='run'){P.rel*=Math.exp(-dt*4);P.wr*=Math.exp(-dt*6);}
-  const B=track(P.s,P.lat),fx=Math.sin(B.ph),fz=-Math.cos(B.ph),rx=Math.cos(B.ph),rz=Math.sin(B.ph),gY=(LV===2?deckStep(dt,B.y+(SB?hubDyH(B.x,B.z,P.hd||0):0)):B.y)+((LV===5||SB)?duneH(P.s,B.x,B.z):0);B.y=gY;
+  let B=track(P.s,P.lat),fx=Math.sin(B.ph),fz=-Math.cos(B.ph),rx=Math.cos(B.ph),rz=Math.sin(B.ph),y0=B.y,gY=(LV===2?deckStep(dt,B.y+(SB?hubDyH(B.x,B.z,P.hd||0):0)):B.y)+((LV===5||SB)?duneH(P.s,B.x,B.z):0);B.y=gY;
+  const WH=wheelsSample(B,y0,P.hd||0,dt);if(WH.on){gY+=WH.dm;B.y=gY;}   // suspensão roda por roda: a altura do carro é a média das 4 rodas
   SBRG=SB?.8*envHB(-B.z,B.x):0;
   if(AIRON&&dt>0){const ld=airStep(P,gY,P.sp,dt,state==='run'||state==='slide',roofAt(P.s,P.lat),ceilAt(P.s,P.lat));airRoll(P,dt,P.xv,P.lat,P.rel,!!PV.car);B.y=P.sy;
     if(ld>2){shake=Math.max(shake,Math.min(1.7,.55+ld*.1));hitStop=Math.max(hitStop,Math.min(.08,ld*.008));P.sp*=1-Math.min(.05,ld*.004);P.wob=Math.max(P.wob,Math.min(1,ld*.1));INT.dip=Math.max(INT.dip,Math.min(.5,ld*.04));landSnd(ld);for(let i=0;i<10;i++)smoke.e(B.x+rnd(-1,1),B.y+.3,B.z+rnd(-1,1),rnd(-3,3),rnd(.5,2),rnd(-3,3),rnd(.5,1.1),0xcaa878);for(let i=0;i<8;i++)sparks.e(B.x+rnd(-.6,.6),B.y+.2,B.z+rnd(-.6,.6),rnd(-4,4),rnd(1,5),rnd(-4,4),rnd(.2,.5));}
@@ -174,7 +175,7 @@ function update(dt){
   B.y=gY+(AIRON?P.air:0)+((AIRON&&state==='run'&&P.air<.05)?jitY(P,dt,P.sp,(LV===4?.05:.09)*roughAt(P.s)):0);
   if(LKW.t>0)B.y-=LKW.dep;
   const tsl=terrSlope(B,gY,P.hd||0,dt);
-  susStep(PS,pK(),dt,B.y,P.hd||0,P.sp||0,Math.atan(tsl),Math.max(0,.3+roughAt(P.s)+(P.zz===1?1.1:0)+(LV>=4?.5:0)-(P.air>.05?.3:0)));
+  susStep(PS,pK(),dt,B.y,P.hd||0,P.sp||0,Math.atan(tsl),Math.max(0,.3+roughAt(P.s)+(P.zz===1?1.1:0)+(LV>=4?.5:0)-(P.air>.05?.3:0)),WH.on&&P.air<.3?WH.gp-Math.atan(tsl):0,WH.on&&P.air<.3?WH.gr:0);
   let tx,ty,tz,lx,ly,lz;
   const IVA=!INT.menu&&INT.ready&&PV.iv===1&&!!INTM[PV.type],FPf=false,IV=IVA,TU=0;
   const OV=IVA?1:0;
