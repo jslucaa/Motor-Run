@@ -42,13 +42,15 @@ function unoStep(dt,show){
 // n  = posição do quadro "reto" na lista (começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
 // max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1 (o primeiro, -999, é o do drift)
 const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7,9,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29,36,43]};
+const KSUP=!!(window.CSS&&CSS.supports&&CSS.supports('mix-blend-mode','plus-lighter'));   // troca de quadro sem opacidade total: as duas imagens SOMAM 100%
 const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8','intp9','intp10'];
 const KW={a:0,v:0,pose:4,tg:4,ch:[4],hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0,0,0]};
 function kadPrep(){
   const on=PV.type==='kadett'&&!PV.who;
   // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
-  {let ant=$('intw');for(const id of KE){ant.after($(id));ant=$(id);}}
+  {const g=$('intpw');for(const id of KE)g.appendChild($(id));}
   KE.forEach((id,i)=>{const e=$(id);
+    e.style.mixBlendMode=(on&&KSUP)?'plus-lighter':'';
     if(on){e.src=KADL.p[i];warmImg(e);e.style.display='none';e.style.opacity=i===KADL.n?'1':'0';}
     else if(i>2){e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});   // os 3 primeiros são do Uno (unoPrep cuida deles)
   if(on){const w=$('intw');w.src=KADL.w;warmImg(w);w.style.display='none';w.style.transform='';}
@@ -77,16 +79,22 @@ function kadStep(dt,show){
     while(t<TH.length&&pd>=TH[t]+2)t++;
     while(t>1&&pd<TH[t-1]-2)t--;}
   KW.tg=t;
-  // anda um quadro por vez até o alvo (mais rápido quando o alvo está longe). O quadro novo entra POR CIMA e os anteriores ficam opacos por baixo
-  // até o novo terminar de aparecer: nunca há "buraco" de transparência, mesmo trocando de quadro mais rápido do que a transição dura.
+  // anda um quadro por vez até o alvo. Transição em "fusão": o quadro novo entra e o antigo sai ao mesmo tempo, com pesos que SEMPRE somam 100%
+  // (modo plus-lighter dentro do grupo isolado #intpw) — o jogador não some nem pisca, e nenhuma imagem precisa ficar 100% opaca esperando.
+  // Como os pesos sempre somam 100%, dá para trocar de quadro mais rápido do que a fusão dura sem acumular imagens "fantasma".
   KW.hold=Math.max(0,KW.hold-dt);
-  if(KW.pose!==t&&KW.hold<=0){const far=Math.abs(t-KW.pose);KW.pose+=t>KW.pose?1:-1;KW.hold=far>=3?.02:far===2?.028:.035;
+  if(KW.pose!==t&&KW.hold<=0){KW.pose+=t>KW.pose?1:-1;KW.hold=.03;
     KW.op[KW.pose]=0;KW.ch=KW.ch.filter(x=>x!==KW.pose);KW.ch.push(KW.pose);
     if(!KW.top)KW.top=$(KE[KE.length-1]);const ne=$(KE[KW.pose]);if(KW.top!==ne){KW.top.after(ne);KW.top=ne;}}
-  const FD=.07,tp=KW.ch[KW.ch.length-1];
-  for(const k of KW.ch)KW.op[k]=Math.min(1,KW.op[k]+dt/FD);
-  if(KW.op[tp]>=1&&KW.ch.length>1){for(const k of KW.ch)if(k!==tp)KW.op[k]=0;KW.ch=[tp];}
-  for(let i=0;i<KE.length;i++){const o=KW.ch.includes(i)?KW.op[i]:0;if(KW.op[i]!==o)KW.op[i]=o;const e=$(KE[i]);const v=o<.01?'0':o.toFixed(3);if(e._o!==v){e._o=v;e.style.opacity=v;}}
+  const FD=.06,tp=KW.ch[KW.ch.length-1];
+  KW.op[tp]=Math.min(1,KW.op[tp]+dt/FD);
+  {let so=0;for(const k of KW.ch)if(k!==tp)so+=KW.op[k];const rest=1-KW.op[tp];
+   for(const k of KW.ch)if(k!==tp)KW.op[k]=so>0?KW.op[k]*rest/so:0;
+   KW.ch=KW.ch.filter(k=>k===tp||KW.op[k]>.01);for(let i=0;i<KE.length;i++)if(!KW.ch.includes(i))KW.op[i]=0;}
+  for(let i=0;i<KE.length;i++){
+    // sem suporte a plus-lighter (navegadores antigos): o quadro antigo fica 100% por baixo até o novo terminar (jeito anterior)
+    const o=KSUP?KW.op[i]:(KW.ch.includes(i)?(i===tp?KW.op[i]:1):0);
+    const e=$(KE[i]),v=o<.01?'0':o.toFixed(3);if(e._o!==v){e._o=v;e.style.opacity=v;}}
 }
 let _iv0=0;try{_iv0=+localStorage.getItem('mr_iv')||0;}catch(e){}
 const INT={ready:false,menu:true,tr:0,pm:0,ov:0,c3:null,lens:0,fov:60,hn:0,xn:0,hf:78*Math.PI/180,iw:1186,ih:880,k:2,iv0:_iv0,dip:0};
