@@ -43,7 +43,7 @@ function unoStep(dt,show){
 // max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1 (o primeiro, -999, é o do drift)
 const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7,9,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29,36,43]};
 const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8','intp9','intp10'];
-const KW={a:0,v:0,pose:4,tg:4,prev:-1,fade:1,hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0,0,0]};
+const KW={a:0,v:0,pose:4,tg:4,ch:[4],hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0,0,0]};
 function kadPrep(){
   const on=PV.type==='kadett'&&!PV.who;
   // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
@@ -52,7 +52,7 @@ function kadPrep(){
     if(on){e.src=KADL.p[i];warmImg(e);e.style.display='none';e.style.opacity=i===KADL.n?'1':'0';}
     else if(i>2){e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});   // os 3 primeiros são do Uno (unoPrep cuida deles)
   if(on){const w=$('intw');w.src=KADL.w;warmImg(w);w.style.display='none';w.style.transform='';}
-  KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.prev=-1;KW.fade=1;KW.hold=0;KW.vis=0;KW.top=null;KW.dl=0;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
+  KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.ch=[KADL.n];KW.hold=0;KW.vis=0;KW.top=null;KW.dl=0;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
 }
 // mesma ideia do Uno: volante com inércia (mola + amortecimento atrás do comando de curva P.stI) e o jogador acompanha o giro.
 // Como são 8 quadros, o jogador passa pelos quadros intermediários um a um (vira uma pequena animação de braços) em vez de pular.
@@ -68,19 +68,25 @@ function kadStep(dt,show){
   $('intw').style.transform='rotate('+deg.toFixed(2)+'deg)';
   // drift para a esquerda (Espaço segurado + volante à esquerda): só aí aparece o quadro 8 (primeiro da lista); sai dele com histerese
   const dr=P.dr||0;KW.dl=KW.dl?(dr>.2&&deg<-4?1:0):(dr>.35&&deg<-10?1:0);
-  // quadro-alvo pelo ângulo do volante (com histerese de 2° para não tremer no limite)
+  // o jogador "antecipa" o giro: usa o ponto entre o ângulo atual do volante e o ângulo pedido (assim os braços não ficam atrasados em relação ao volante)
+  const pd=deg+(tg*180/Math.PI-deg)*.6;
+  // quadro-alvo pelo ângulo (com histerese de 2° para não tremer no limite)
   const TH=KADL.th;let t=KW.tg;
   if(KW.dl)t=0;else{
     if(t===0)t=1;
-    while(t<TH.length&&deg>=TH[t]+2)t++;
-    while(t>1&&deg<TH[t-1]-2)t--;}
+    while(t<TH.length&&pd>=TH[t]+2)t++;
+    while(t>1&&pd<TH[t-1]-2)t--;}
   KW.tg=t;
-  // anda um quadro por vez até o alvo; o quadro novo entra POR CIMA do antigo (que fica 100% opaco até o novo fechar, sem buraco de transparência)
+  // anda um quadro por vez até o alvo (mais rápido quando o alvo está longe). O quadro novo entra POR CIMA e os anteriores ficam opacos por baixo
+  // até o novo terminar de aparecer: nunca há "buraco" de transparência, mesmo trocando de quadro mais rápido do que a transição dura.
   KW.hold=Math.max(0,KW.hold-dt);
-  if(KW.pose!==t&&KW.hold<=0){KW.prev=KW.pose;KW.pose+=t>KW.pose?1:-1;KW.fade=0;KW.hold=.06;
+  if(KW.pose!==t&&KW.hold<=0){const far=Math.abs(t-KW.pose);KW.pose+=t>KW.pose?1:-1;KW.hold=far>=3?.02:far===2?.028:.035;
+    KW.op[KW.pose]=0;KW.ch=KW.ch.filter(x=>x!==KW.pose);KW.ch.push(KW.pose);
     if(!KW.top)KW.top=$(KE[KE.length-1]);const ne=$(KE[KW.pose]);if(KW.top!==ne){KW.top.after(ne);KW.top=ne;}}
-  KW.fade=Math.min(1,KW.fade+dt/.05);if(KW.fade>=1)KW.prev=-1;
-  for(let i=0;i<KE.length;i++){const o=i===KW.pose?KW.fade:(i===KW.prev?1:0);if(KW.op[i]!==o){KW.op[i]=o;$(KE[i]).style.opacity=o<.01?'0':o.toFixed(3);}}
+  const FD=.07,tp=KW.ch[KW.ch.length-1];
+  for(const k of KW.ch)KW.op[k]=Math.min(1,KW.op[k]+dt/FD);
+  if(KW.op[tp]>=1&&KW.ch.length>1){for(const k of KW.ch)if(k!==tp)KW.op[k]=0;KW.ch=[tp];}
+  for(let i=0;i<KE.length;i++){const o=KW.ch.includes(i)?KW.op[i]:0;if(KW.op[i]!==o)KW.op[i]=o;const e=$(KE[i]);const v=o<.01?'0':o.toFixed(3);if(e._o!==v){e._o=v;e.style.opacity=v;}}
 }
 let _iv0=0;try{_iv0=+localStorage.getItem('mr_iv')||0;}catch(e){}
 const INT={ready:false,menu:true,tr:0,pm:0,ov:0,c3:null,lens:0,fov:60,hn:0,xn:0,hf:78*Math.PI/180,iw:1186,ih:880,k:2,iv0:_iv0,dip:0};
