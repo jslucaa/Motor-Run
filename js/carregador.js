@@ -24,6 +24,7 @@
     'js/jogo/09-terreno.js',
     'js/jogo/10-vegetacao.js',
     'js/jogo/11-construcoes.js',
+    'js/jogo/11b-ruas-acesso.js',
     'js/jogo/12-cenario-composicao.js',
     'js/jogo/13-pedestres-calcadas.js',
     'js/jogo/14-colisao-veiculos.js',

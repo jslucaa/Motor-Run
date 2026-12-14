@@ -13,3 +13,11 @@
 #radio .rk{font-size:10px;opacity:.65}
 #radio .rk b{border:1px solid #fff8;border-radius:4px;padding:0 4px}
 #radio.pausado .re i{animation-play-state:paused}
+
+/* barra de volume (só aparece quando o volume é mexido; some sozinha) */
+#radio .rv{display:flex;align-items:center;gap:6px;max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .25s,opacity .25s,margin .25s}
+#radio.vv .rv{max-height:26px;opacity:1;margin:4px 0 2px}
+#radio .rv b{min-width:20px;text-align:center;border:1px solid #fff8;border-radius:4px;line-height:16px;font-size:13px;cursor:pointer}
+#radio .rb{flex:1;height:7px;min-width:80px;border-radius:4px;background:#ffffff26;overflow:hidden}
+#radio .rb i{display:block;height:100%;width:50%;background:#ffb347;border-radius:4px;transition:width .08s}
+#radio .rn{font-size:11px;min-width:34px;text-align:right}

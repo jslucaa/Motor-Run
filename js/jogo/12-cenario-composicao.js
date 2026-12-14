@@ -284,7 +284,8 @@ function city2(){
   const bldg=(sd,kind)=>{const pal=PALZ[10];
     if(kind==='house'){const wz=rnd(8,11),dx=rnd(7,10);casa(sd,pal,{wz,dx});regBox(dx/2+.3,wz/2+.3);}
     else if(kind==='tower'){const dz=rnd(14,20),dx=rnd(14,20);torre(sd,Math.floor(rnd(8,18)),dz,dx);regBox(dx/2+.3,dz/2+.3);}
-    else{const dz=rnd(12,18),dx=rnd(10,14);predio(sd,pal,Math.floor(rnd(3,8)),dz,dx);regBox(dx/2+.3,dz/2+.3);}};
+    else{const dz=rnd(12,18),dx=rnd(10,14);predio(sd,pal,Math.floor(rnd(3,8)),dz,dx);regBox(dx/2+.3,dz/2+.3);}
+    if(SB)sbLotAt();};
   const kinds=['house','block','block','house','tower'];
   const pole=()=>{CYL(0x44484c,.13,8,0,4,0);BoL(0xfff2b0,.9,.22,.9,0,8.1,0);GLW(0,8.3,0,0xfff2b0,true,1);regBox(.35,.35);};
   const mnames={club:['CLUB ÉDEN','NOIR CLUB','ONYX NIGHT','VELVET CLUB','SKY CLUB'],bar:['BAR DOURADO','LE SALON','GOLD ROOM','CHIQUE BAR','ÉBANO LOUNGE','CRISTAL BAR']};
@@ -408,13 +409,16 @@ function city2(){
   if(LV===5){z(-45,22,24,90,0);z(L-80,L+80,24,90,0);}
   if(SB){z(-760,-640,50,800,-1);z(-1060,-940,50,800,-1);z(-1860,-1740,14,800,1);z(-850,-550,330,800,-1);z(-1150,-850,330,800,-1);z(-1950,-1650,330,800,1);z(-2490,-2000,22,160,0);}
   CLRON=true;})();
-(function buildScenery(){if(LV===2)planDet();if(LV>=3){(LV===3?forest3:LV===4?mud4:desert5)();return;}
+(function buildScenery(){if(LV===2)planDet();if(SB)sbPlanStreets();if(LV>=3){(LV===3?forest3:LV===4?mud4:desert5)();return;}
   const rowLat=(sd,row,d)=>{const f=12.5*fork(d);return sd*(row===1?rnd(26,34)+f+(sd<0?34:0):row===2?rnd(46,72)+f+(sd<0?34:0):(row===4?rnd(175,250):rnd(92,160))+f+(sd<0?36:0));};
   // 3 fileiras de construções em cada lado (as mais distantes aparecem muito mais longe graças à névoa maior)
-  for(const [row,st] of [[1,[22,32]],[2,[30,46]],[3,[55,95]]].concat(LV===2?[[4,[60,90]]]:[]))for(let d=row===1?-DS0:-DS0+20;d<L+40;d+=rnd(st[0],st[1])){
+  for(const [row,st] of (SB?[[1,[22,32]]]:[[1,[22,32]],[2,[30,46]],[3,[55,95]]].concat(LV===2?[[4,[60,90]]]:[])))   // sandbox: as fileiras 2-4 agora ficam ao longo das ruas de acesso (11b-ruas-acesso.js)
+  for(let d=row===1?-DS0:-DS0+20;d<L+40;d+=rnd(st[0],st[1])){
     const zn=ZO[zoneAt(d)],u=urbanAt(d);
     for(const sd of[-1,1]){if(zn===0&&sd<0&&row===3)continue;if(sd<0&&d>-100&&d<150)continue;const lat=rowLat(sd,row,d);if(LV===2){const q=trackO(d,lat);if(roadNear(q.x,q.z,Math.max(14,Math.abs(lat)*.72)))continue;}
-      BLD.push([d,lat,row===1?11:row===2?15:row===3?20:24]);at2(d,lat,s=>{if(Math.random()<u)urbanPiece(s,zn,row);else ruralPiece(s,zn,row);});}}
+      if(SB&&sbStrNear(d,lat,11))continue;
+      BLD.push([d,lat,row===1?11:row===2?15:row===3?20:24]);BFP=null;at2(d,lat,s=>{if(Math.random()<u)urbanPiece(s,zn,row);else ruralPiece(s,zn,row);});if(SB&&BFP)sbLotRow1(d,lat,BFP);}}
+  if(SB)sbStreetsBuild();
   // árvores e vegetação ao longo da pista, canteiro central com palmeiras e arbustos
   for(let d=-DSL;d<L+40;d+=rnd(13,21)){const zn=ZO[zoneAt(d)],f=12.5*fork(d);
     at2(d,rnd(19,25)+f,()=>treeFor(zn,false));if(!(d>-100&&d<150))at2(d+rnd(0,4),-(rnd(55,63)+f),()=>treeFor(zn,false));
@@ -450,4 +454,5 @@ function city2(){
     for(let u=L+10;u<LU-10;u+=14){at2(u,14.8,post);at2(u,-14.8,post);}
   }
   if(LV===2)city2();
+  if(SB)pvFlush();   // fecha as malhas de pavimentação (ruas de acesso e lotes) depois que TODAS as construções foram feitas
 })();

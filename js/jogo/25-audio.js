@@ -16,6 +16,7 @@ const EP={
 const WV={},SHC={};
 function waveFor(k){return WV[k]||(WV[k]=(()=>{const n=30,re=new Float32Array(n+1),im=new Float32Array(n+1);for(let i=1;i<=n;i++)im[i]=Math.pow(i,-EP[k].a);return ac.createPeriodicWave(re,im);})());}
 function shaperFor(k){return SHC[k]||(SHC[k]=(()=>{const c=new Float32Array(1024),g=EP[k].grit*1.4,d=Math.tanh(g);for(let i=0;i<1024;i++)c[i]=Math.tanh((i/512-1)*g)/d;return c;})());}
+const ENGVOL=.72;   // volume geral dos motores (1 = como era antes; menor = mais baixo)
 class EngVoice{
   constructor(){
     const mkO=(t)=>{const o=ac.createOscillator();o.type=t;return o;};
@@ -42,8 +43,8 @@ class EngVoice{
     this.ld.gain.setTargetAtTime(pr.lope*(1-frac)*(th<.2?1.25:.7),t,.1);
     this.lp.frequency.setTargetAtTime(pr.lp[0]+(pr.lp[1]-pr.lp[0])*clamp(frac*.7+th*.3,0,1),t,.05);
     this.nb.frequency.setTargetAtTime(500+frac*2200,t,.08);
-    this.g.gain.setTargetAtTime(gm*.22*(.32+.68*th)*(.7+.3*frac),t,.03);
-    this.ng.gain.setTargetAtTime(pr.nz*(.2+th)*frac*3,t,.05);
+    this.g.gain.setTargetAtTime(gm*.22*ENGVOL*(.32+.68*th)*(.7+.3*frac),t,.03);
+    this.ng.gain.setTargetAtTime(pr.nz*(.2+th)*frac*3*ENGVOL,t,.05);
     this.wg.gain.setTargetAtTime(pr.whine?.05*frac*th:0,t,.05);this.w.frequency.setTargetAtTime(f*5.5,t,.05);
     if(this.pan)this.pan.pan.setTargetAtTime(pan,t,.05);
   }

@@ -37,6 +37,7 @@ function fxTorre(nx,dx,dz,h,fl){
 }
 function casa(sd,pal,o){o=o||{};
   const nx=-sd,wz=o.wz||rnd(7,11),dx=o.dx||rnd(7,10),h=o.h||rnd(3.3,4.4),fx=nx*dx/2,col=pick(pal),y0=.2,flat=o.flat!==undefined?o.flat:Math.random()<.45;
+  BFP=['c',dx,wz];
   Bo(0x8f887c,dx+.5,.4,wz+.5,0,.2,0);Bo(col,dx,h,wz,0,h/2+y0,0);
   for(const a of[-1,1])for(const b of[-1,1])Bo(TRIM,.32,h,.32,a*dx/2,h/2+y0,b*wz/2);
   Bo(TRIM,dx+.2,.28,wz+.2,0,h+y0,0);
@@ -60,6 +61,7 @@ function casa(sd,pal,o){o=o||{};
 }
 function predio(sd,pal,fl,dz,dx,o){o=o||{};
   const nx=-sd,fh=3.1,h=fl*fh+1.8,fx=nx*dx/2,col=pick(pal),band=pick([0xcfd4d9,0xe9e2d3,0xd8cfc0,0xb9c4cf]);
+  BFP=['p',dx,dz];
   Bo(0x6f6c66,dx+.4,.5,dz+.4,0,.25,0);Bo(col,dx,h,dz,0,h/2+.2,0);
   Bo(band,dx+.3,.35,dz+.3,0,3.7,0);
   const ns=Math.max(2,Math.floor(dz/4.2));
@@ -78,6 +80,7 @@ function predio(sd,pal,fl,dz,dx,o){o=o||{};
   if(LV===2)fxPredio(nx,dx,dz,h,fx,fl);
 }
 function torre(sd,fl,dz,dx,glass){const nx=-sd,fh=3.4,h=fl*fh,fx=nx*dx/2,gc=glass||pick([0x4d6d8e,0x5b7a99,0x3f5f80,0x6a8aa6]);
+  BFP=['t',dx,dz];
   Bo(0x5a5a5e,dx+.6,1,dz+.6,0,.5,0);Bo(gc,dx,h,dz,0,h/2+.5,0);
   const ns=Math.max(3,Math.floor(dz/3.6)),ns2=Math.max(3,Math.floor(dx/3.6));
   for(let f=0;f<fl;f++){const y=1.6+f*fh;
@@ -124,6 +127,7 @@ function silo(){const c=pick([0xdfe3e6,0xcfd5da]);for(let i=0;i<3;i++){CYL(c,2.3
   Bo(0x7a8086,18,1.2,5,0,.6,3.6);Bo(0x8a9096,2.4,18,2.4,8.5,9,-1);Bo(0x6a7076,12,.5,.5,2.6,17,-1,0,0,-.12);BoL(0xffe9b0,.5,.4,.5,8.5,15,-2.3);GLW(8.5,16,-2.3,0xffe9b0,false,.7);
   Bo(0xbfc5ca,3,4,5,-8.5,2,4);Bo(0x555a60,3.2,.4,5.2,-8.5,4.2,4);}
 function galpao(sd){const nx=-sd,c=pick([0xc9ccd0,0xd4cfc6,0xbfc7ce]),w=18,d=10,fx=nx*d/2;
+  BFP=['g',d,w];
   Bo(c,d,5.2,w,0,2.6,0);PRI(0x8e949a,d+1,2.2,w+.6,0,5.2,0,0);
   for(let k=-3;k<=3;k++)Bo(0xb0b5ba,.2,5,.3,fx+nx*.05,2.5,k*2.4);
   QD('lit',0xffe9b0,7,.9,Math.atan2(nx,0),fx+nx*.08,4.2,3);Bo(0x3a3d42,.2,3.4,4.6,fx+nx*.12,1.7,-3.2);
