@@ -123,6 +123,7 @@ function scpBuild(){
       if(sw&&r<.26)scpWalk(u,lat,1);else if(sw&&r<.38)scpWalk(u,lat,2);else if(sw&&r<.44)scpWalk(u,lat,3);
       else if(r<.66)scpTalk(u,lat,2);else if(r<.8)scpTalk(u,lat,3+Math.floor(Math.random()*3));else scpIdle(u,lat);}
     scpAlt(alt);
+    if(SB)sbStreetPeds();   // gente nas ruas de acesso e nas ruas dos cruzamentos (11b-ruas-acesso.js)
     // chegada (pista de volta, lado externo): multidão média
     scpCrowd(-16,36,55,68,LV===2?50:44,-1,[4,-62,3.5]);}
   if(LV===3){scpViews();scpCrowd(L-30,L+26,18,33,62,0);}

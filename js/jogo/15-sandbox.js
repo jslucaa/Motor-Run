@@ -147,6 +147,7 @@ function sbMapBuild(){const Ls=[],add=(p,col,w)=>{if(p.length>1)Ls.push({p,col,w
   for(const d of DET){const P_=d.P||(d.P=altPoly(d)),pts=[[0,8],...P_.map(p=>[p[0],p[1]])].map(([q,l])=>{const t=trackO(d.uE+d.dir*q,d.side>0?l:-36-l);return[t.x,t.z];});add(pts,'#9fb4c8',2.4);}
   for(const V of VIAS){const pts=V.pts.map(p=>{const t=trackO(V.d.uE+p.q,p.l);return[t.x,t.z];});add(pts,'#ffb347',3);}
   for(const x of XING){const p=trackO(x.u,-150),q=trackO(x.u,90);add([[p.x,p.z],[q.x,q.z]],'#9fb4c8',2.4);}
+  sbMapLines(add);   // ruas de acesso e continuação das ruas dos cruzamentos (11b-ruas-acesso.js)
   {const pts=[];for(let k=0;k<=24;k++){const th=Math.PI*k/24,t=trackO(-UOFF+120-18*Math.sin(th),-18-18*Math.cos(th));pts.push([t.x,t.z]);}add(pts,'#e6e6e6',2.6);}
   for(const r of HACC){const pts=r.pts.map(p=>{const t=trackO(p[0],p[1]);return[t.x,t.z];});add(pts,'#c9b27a',3);}
   for(const V of VIAS){const pts=V.ext.map(p=>{const t=trackO(V.d.uE+p.q,p.l);return[t.x,t.z];});add(pts,'#9fb4c8',2.6);}
