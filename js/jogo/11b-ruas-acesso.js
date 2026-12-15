@@ -13,12 +13,18 @@ var SBST=[];                          // ruas de acesso planejadas
 var SBXE=[];                          // continuações das ruas dos cruzamentos
 var SBENT=[];                         // entradas de construções (para colocar gente parada): [s, lat, intensidade]
 const PVA={};                         // acumuladores de malha por trecho de 600 m
-const PVLT=[-700,-420,-260,-170,-110,-80,-62,-50,-40,-32,-26,-21,-17.5,-15,0,15,17.5,22,32,48,70,100,140,200,300,460,700];   // linhas laterais da malha do chão (strip3)
 const PV_L0=[22.6,58.6];              // |lat| onde a rua começa depois da calçada da avenida: [lado direito, lado esquerdo]
 const PV_E0=26;                       // distância (m) a partir daí até onde começam as construções dos dois lados da rua
 const PV_SLOT=24;                     // espaço ao longo da rua reservado para cada construção
-// altura da malha do chão em (s, lat): interpola entre as mesmas linhas laterais usadas para desenhar o terreno (+8 cm para ficar por cima)
-function pvY(s,l){let j=0;while(j<PVLT.length-2&&l>PVLT[j+1])j++;const a=PVLT[j],b=PVLT[j+1],f=(l-a)/(b-a);return T3(s,a)*(1-f)+T3(s,b)*f-.12+.08;}
+const PVLT=[-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700];   // linhas laterais da malha do chão do sandbox (06-pbr-e-texturas.js)
+const PVWG=a=>a<=70?1:a>=220?0:(()=>{const x=(a-70)/150;return 1-x*x*(3-2*x);})();
+const PVMV=(s,lt)=>-1+(elevO(s)+1)*PVWG(Math.abs(lt))-.12;          // altura de um vértice da malha do chão
+// quanto o terreno desce em relação à pista conforme se afasta dela (o jogo mantinha o carro na altura da pista: flutuava longe da avenida)
+function sbDrop(s,lat){return(LV===2&&s>=0)?(elevO(s)+1)*(gwt(Math.abs(lat))-1):0;}
+// altura da malha do chão em (s, lat), interpolando exatamente como a malha (triângulos) + 12 cm = onde o carro roda
+function pvY(s,l){const i=Math.floor((s+180)/6),s0=-180+i*6,fs=(s-s0)/6;let j=0;while(j<PVLT.length-2&&l>PVLT[j+1])j++;const a=PVLT[j],b=PVLT[j+1],fl=Math.min(1,Math.max(0,(l-a)/(b-a))),
+    va=PVMV(s0,a),vb=PVMV(s0,b),vc=PVMV(s0+6,a),vd=PVMV(s0+6,b);
+  return(fs+fl<=1?va+fl*(vb-va)+fs*(vc-va):vd+(1-fl)*(vc-vd)+(1-fs)*(vb-vd))+.12;}
 function pvP(s,l,dy){const t=trackO(s,l);return[t.x,pvY(s,l)+dy,t.z];}
 function pvAcc(s){const k=Math.floor(s/600);return PVA[k]||(PVA[k]={pos:[],col:[],idx:[]});}
 function pvJ(c,j){const k=1+(Math.random()-.5)*j;return[c[0]*k,c[1]*k,c[2]*k];}
@@ -28,8 +34,24 @@ function pvRect(s0,s1,l0,l1,dy,c,jit){if(s1<s0){const t=s0;s0=s1;s1=t;}if(l1<l0)
   for(let i=0;i<ns;i++)for(let j=0;j<nl;j++){const a=s0+(s1-s0)*i/ns,b=s0+(s1-s0)*(i+1)/ns,e=l0+(l1-l0)*j/nl,f=l0+(l1-l0)*(j+1)/nl;
     swQuad(A,pvP(a,e,dy),pvP(b,e,dy),pvP(a,f,dy),pvP(b,f,dy),jit?pvJ(c,jit):c);}}
 function pvFlush(){const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  for(const k in PVT){const a=PVT[k];if(!a.pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.pos,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(a.uv,2));g.setIndex(a.idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,pvTex(a.kind)));a.pos=[];a.uv=[];a.idx=[];}
   for(const k in PVA){const a=PVA[k];if(!a.pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a.pos,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(a.col,3));g.setIndex(a.idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,mat));a.pos=[];a.col=[];a.idx=[];}}
+const PVT={},PVTX={};            // malhas com textura (asfalto com faixas) por tipo e trecho de 600 m
+function pvTex(kind){if(PVTX[kind])return PVTX[kind];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle='#2b2b2f';g.fillRect(0,0,128,128);for(let i=0;i<900;i++){const v=36+Math.floor(Math.random()*24);g.fillStyle='rgb('+v+','+v+','+(v+3)+')';g.fillRect(Math.random()*128,Math.random()*128,1+Math.random()*2,1+Math.random()*2);}
+  if(kind==='x6'){g.fillStyle='#e8e8e2';g.fillRect(3,0,3,128);g.fillRect(122,0,3,128);for(const x of[20,41,85,106])g.fillRect(x,0,3,64);g.fillStyle='#e8b923';g.fillRect(61,0,2,128);g.fillRect(66,0,2,128);}   // 6 faixas (igual ao cruzamento)
+  else if(kind==='st'){g.fillStyle='#e8e8e2';g.fillRect(3,0,3,128);g.fillRect(122,0,3,128);g.fillStyle='#e8b923';g.fillRect(61,0,2,128);g.fillRect(66,0,2,128);}                                                  // rua de 2 faixas
+  else{g.fillStyle='#d9c77a';g.fillRect(62,0,3,48);}                                                                                                                                                    // rua rural: tracejado central
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
+  return PVTX[kind]=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});}
+function pvTAcc(kind,s){const k=kind+':'+Math.floor(s/600);return PVT[k]||(PVT[k]={kind,pos:[],uv:[],idx:[]});}
+// faixa de asfalto texturizada ao longo da rua: seções em |lat| (a0..a1), largura de s0 a s1; a textura repete a cada 16 m
+function pvTStrip(kind,sd,s0,s1,a0,a1,step){const A=pvTAcc(kind,(s0+s1)/2),n=Math.max(1,Math.round((a1-a0)/step));
+  for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,v=(a-a0)/16,k=A.pos.length/3;
+    for(const[s,u]of[[s0,0],[s1,1]]){const p=pvP(s,sd*a,0);A.pos.push(p[0],p[1],p[2]);A.uv.push(u,v);}
+    if(i<n){A.idx.push(k,k+1,k+2,k+1,k+3,k+2);}}}
 const PVC={asf:[.19,.19,.21],asf2:[.22,.22,.24],cal:[.7,.68,.64],cal2:[.75,.73,.69],meio:[.5,.49,.46],conc:[.58,.57,.53],fx:[.9,.82,.45],bco:[.86,.86,.84],rur:[.4,.36,.3]};
 // faixa fina (linha pintada) entre dois pontos (s,|lat|) com largura w; sd dá o lado da avenida
 function pvLine(A,sd,s0,a0,s1,a1,w,dy,c){const dx=s1-s0,dl=a1-a0,n=Math.hypot(dx,dl)||1,nx=-dl/n*w/2,nl=dx/n*w/2;
@@ -61,7 +83,7 @@ function sbPieceDims(zn,k,urb){const big=BIGC[zn],pal=PALZ[zn],r=Math.random();
   return{t:'c',dx:rnd(7,10),dz:rnd(7,11),pal};}
 function sbPieceDeep(P){return P.dx+(P.t==='c'||P.t==='f'?4.2:P.t==='g'?0:2.4);}   // profundidade ocupada (inclui cerca/toldos da frente)
 function sbPieceMake(P,q){if(P.t==='c')casa(q,P.pal,{dx:P.dx,wz:P.dz});else if(P.t==='p')predio(q,P.pal,P.fl,P.dz,P.dx);else if(P.t==='t')torre(q,P.fl,P.dz,P.dx);
-  else if(P.t==='g')galpao(q);else fazenda(q);regBox(P.dx/2+.3,P.dz/2+.3);}
+  else if(P.t==='g')galpao(q);else fazenda(q);}   // sem colisão sólida: o sandbox é livre para dirigir por onde quiser
 
 // ---------- planejamento das ruas ----------
 function sbStrNear(d,lat,rad){if(!SB||!SBST.length)return false;const sd=lat<0?-1:1,a=Math.abs(lat);
@@ -70,17 +92,17 @@ function sbPlanStreets(){SBST.length=0;SBXE.length=0;SBENT.length=0;if(!SB)retur
   // continuação das ruas dos cruzamentos: reta de ~300 m + retorno em U; área liberada para árvores/postes
   for(const x of XING)for(const sd of[1,-1]){const a0=sd>0?82:150,a1=a0+Math.round(rnd(270,330)),R=20;
     SBXE.push({u:x.u,sd,a0,a1,R,HW:20,SW:3.4});CLR.push([x.u-58,x.u+58,a0-2,a1+R+36,sd]);}
-  for(const sd of[1,-1]){const L0=PV_L0[sd>0?0:1];let u=-DS0+70+rnd(0,60);
+  for(const sd of[1,-1]){const L0=PV_L0[sd>0?0:1];let u=60+rnd(0,60);
     for(;u<L-60;u+=rnd(150,225)){
       if(sd<0&&u>-110&&u<170)continue;                                   // saída do hub: sem ruas do lado esquerdo
       if(XING.some(x=>Math.abs(u-x.u)<135))continue;                      // longe dos cruzamentos (que têm as próprias ruas)
       const ur=urbanAt(u)>.42,n=ur?4+Math.floor(rnd(0,3)):3+Math.floor(rnd(0,2)),len=PV_E0+PV_SLOT*n+9,ah=ur?4.6:3.6,sw=ur?2.2:0;
       let ok=true;
-      for(const dl of[8,len*.4,len*.7,len+8,len+36]){for(const du of[-40,0,40]){const lt=sd*(L0+dl);if(detBlock(u+du,lt)||clrHit(u+du,lt)){ok=false;break;}}if(!ok)break;}
+      for(const dl of[8,len*.4,len*.7,len+8,len+36,len+62]){for(const du of[-40,0,40]){const lt=sd*(L0+dl);if(detBlock(u+du,lt)||clrHit(u+du,lt)){ok=false;break;}}if(!ok)break;}
       if(!ok)continue;
       const st={u,sd,len,ur,n,ah,sw,hw:ah+sw+(ur?0:1.3)};SBST.push(st);
       // área liberada para árvores, postes e outros objetos: o corredor da rua (a partir do poste da calçada da avenida) e a faixa das construções
-      CLR.push([u-st.hw-3,u+st.hw+3,L0-8,L0+len+60,sd]);CLR.push([u-st.hw-34,u+st.hw+34,L0+PV_E0-2,L0+len+44,sd]);}}}
+      CLR.push([u-st.hw-3,u+st.hw+3,L0-8,L0+len+60,sd]);CLR.push([u-st.hw-34,u+st.hw+34,L0+PV_E0-2,L0+len+76,sd]);}}}
 
 // ---------- desenho de uma rua de acesso ----------
 function sbDrawStreet(st){const{u,sd,len,ur,ah,sw}=st,L0=PV_L0[sd>0?0:1],aEnd=L0+len,e0=elevO(u),inner=sd>0?14.7:50.7,outer=sd>0?20.4:56.4,A=pvAcc(u),Y=(s,a,dy)=>pvP(s,sd*a,dy);
@@ -91,24 +113,22 @@ function sbDrawStreet(st){const{u,sd,len,ur,ah,sw}=st,L0=PV_L0[sd>0?0:1],aEnd=L0
   for(let i=0;i<prof.length-1;i++){const a0=prof[i][0],a1=prof[i+1][0],y0=prof[i][1],y1=prof[i+1][1];
     for(const[s0,s1,c]of[[-ah,ah,PVC.asf],[ah,ws,PVC.cal2],[-ws,-ah,PVC.cal2]]){
       swQuad(A,pt(u+s0,a0,y0),pt(u+s1,a0,y0),pt(u+s0,a1,y1),pt(u+s1,a1,y1),c);}}
-  // rua propriamente dita: seções de ~6 m
+  // rua propriamente dita: asfalto com textura (faixas dentro da textura) + calçadas e meio-fio em seções de ~6 m
+  pvTStrip(ur?'st':'rur',sd,u-ah,u+ah,L0,aEnd,6);
   const n=Math.max(2,Math.round((aEnd-L0)/6));
-  for(let i=0;i<n;i++){const a0=L0+(aEnd-L0)*i/n,a1=L0+(aEnd-L0)*(i+1)/n,cA=(i&1)?PVC.asf:PVC.asf2;
-    swQuad(A,Y(u-ah,a0,0),Y(u+ah,a0,0),Y(u-ah,a1,0),Y(u+ah,a1,0),cA);
+  for(let i=0;i<n;i++){const a0=L0+(aEnd-L0)*i/n,a1=L0+(aEnd-L0)*(i+1)/n;
     if(ur){for(const q of[-1,1]){const sc=(i&1)?PVC.cal:PVC.cal2;
       swQuad(A,Y(u+q*ah,a0,.13),Y(u+q*(ah+sw),a0,.13),Y(u+q*ah,a1,.13),Y(u+q*(ah+sw),a1,.13),sc);   // calçada
       swQuad(A,Y(u+q*ah,a0,.13),Y(u+q*ah,a0,0),Y(u+q*ah,a1,.13),Y(u+q*ah,a1,0),PVC.meio);                      // meio-fio
-      swQuad(A,Y(u+q*(ah+sw),a0,.13),Y(u+q*(ah+sw),a0,0),Y(u+q*(ah+sw),a1,.13),Y(u+q*(ah+sw),a1,0),PVC.meio);}   // borda externa da calçada
-      pvLine(A,sd,u-.1,a0,u-.1,a1,.12,.015,PVC.fx);pvLine(A,sd,u+.1,a0,u+.1,a1,.12,.015,PVC.fx);                  // faixa central dupla
-      if(!(i&1))for(const q of[-1,1])pvLine(A,sd,u+q*ah*.5,a0+.8,u+q*ah*.5,a0+3.2,.11,.015,PVC.bco);}               // faixas das pistas, tracejadas
-    else for(const q of[-1,1])swQuad(A,Y(u+q*ah,a0,0),Y(u+q*(ah+1.3),a0,0),Y(u+q*ah,a1,0),Y(u+q*(ah+1.3),a1,0),PVC.rur);   // acostamento de terra batida
-    if(!ur&&!(i&1))pvLine(A,sd,u,a0+1,u,a0+3,.12,.015,PVC.fx);}
-  // retorno redondo no fim da rua
-  const R=ah+sw+3.2,cen=aEnd+R*.55,seg=20,ring=[];
+      swQuad(A,Y(u+q*(ah+sw),a0,.13),Y(u+q*(ah+sw),a0,0),Y(u+q*(ah+sw),a1,.13),Y(u+q*(ah+sw),a1,0),PVC.meio);}}   // borda externa da calçada
+    else for(const q of[-1,1])swQuad(A,Y(u+q*ah,a0,0),Y(u+q*(ah+1.3),a0,0),Y(u+q*ah,a1,0),Y(u+q*(ah+1.3),a1,0),PVC.rur);}   // acostamento de terra batida
+  // retorno redondo no fim da rua (largo, para dar a volta com folga); a calçada em volta tem abertura na entrada da rua
+  const R=ah+sw+8,cen=aEnd+R,seg=28,ring=[];
   for(let k=0;k<=seg;k++){const th=Math.PI*2*k/seg;ring.push([u+R*Math.cos(th),cen+R*Math.sin(th)]);}
   const c0=Y(u,cen,0);for(let k=0;k<seg;k++){const p=ring[k],q=ring[k+1];swQuad(A,c0,c0,Y(p[0],p[1],0),Y(q[0],q[1],0),PVC.asf);}
-  if(ur){for(let k=0;k<seg;k++){const th0=Math.PI*2*k/seg,th1=Math.PI*2*(k+1)/seg,p=ring[k],q=ring[k+1],R2=R+1.8,
-    p2=[u+R2*Math.cos(th0),cen+R2*Math.sin(th0)],q2=[u+R2*Math.cos(th1),cen+R2*Math.sin(th1)];
+  if(ur){for(let k=0;k<seg;k++){const th0=Math.PI*2*k/seg,th1=Math.PI*2*(k+1)/seg,mid=(th0+th1)/2,ang=Math.atan2(Math.sin(mid+Math.PI/2),Math.cos(mid+Math.PI/2));
+    if(Math.abs(ang)<.9)continue;   // abertura onde a rua entra no retorno (±50°)
+    const p=ring[k],q=ring[k+1],R2=R+1.8,p2=[u+R2*Math.cos(th0),cen+R2*Math.sin(th0)],q2=[u+R2*Math.cos(th1),cen+R2*Math.sin(th1)];
     swQuad(A,Y(p[0],p[1],.13),Y(p2[0],p2[1],.13),Y(q[0],q[1],.13),Y(q2[0],q2[1],.13),PVC.cal);}}
   // postes de luz (só nas ruas urbanas), um de cada lado, alternando
   if(ur){let q=1;for(let a=L0+14;a<aEnd-6;a+=34,q=-q)sbProps(u+q*(ah+sw+.7),sd*a,()=>lampada(q,false),Math.PI/2);}}
@@ -126,33 +146,31 @@ function sbBuildStreet(st){const{u,sd,len,ur,n,ah,sw}=st,L0=PV_L0[sd>0?0:1],zn=Z
     pvRect(s0,s1,lat-P.dz/2-1.6,lat+P.dz/2+1.6,.0,PVC.conc,.04);
     SBENT.push([u+q*(st.hw+.8),lat,P.t==='c'?1:2]);}
   // prédio grande fechando o fim da rua (de frente para ela), logo depois do retorno redondo
-  {const R=ah+sw+3.2,front=aEnd+R*1.55+2.8,P=ur?{t:Math.random()<.5?'t':'p',fl:Math.floor(rnd(8,22)),dz:Math.min(30,2*st.hw+rnd(8,16)),dx:rnd(14,20),pal:PALZ[zn]}:{t:'g',dx:10,dz:18,pal:PALZ[zn]},
+  {const R=ah+sw+8,front=aEnd+2*R+2.8,P=ur?{t:Math.random()<.5?'t':'p',fl:Math.floor(rnd(8,22)),dz:Math.min(30,2*st.hw+rnd(8,16)),dx:rnd(14,20),pal:PALZ[zn]}:{t:'g',dx:10,dz:18,pal:PALZ[zn]},
       lat=sd*(front+P.dx/2),s=u;
     if(!sbDetBlk(s,lat)){BLD.push([s,lat,Math.max(P.dx,P.dz)*.75]);
-      sbProps(s,lat,()=>{if(P.t==='t')torre(sd,P.fl,P.dz,P.dx);else if(P.t==='p')predio(sd,P.pal,Math.floor(rnd(5,10)),P.dz,P.dx);else galpao(sd);regBox(P.dx/2+.3,P.dz/2+.3);});
-      pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(aEnd+R*1.1),sd*(front+P.dx+1.6),.0,PVC.conc,.04);
+      sbProps(s,lat,()=>{if(P.t==='t')torre(sd,P.fl,P.dz,P.dx);else if(P.t==='p')predio(sd,P.pal,Math.floor(rnd(5,10)),P.dz,P.dx);else galpao(sd);});
+      pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(front-3),sd*(front+P.dx+1.6),.0,PVC.conc,.04);
       SBENT.push([s,sd*(front-1.2),2]);}}}
 
 // ---------- ruas dos cruzamentos: reta larga (6 faixas) + calçadas + retorno em U de mão dupla ----------
 function sbDrawXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,A=pvAcc(u),Y=(s,a,dy)=>pvP(s,sd*a,dy),n=Math.round((a1-a0)/8);
-  for(let i=0;i<n;i++){const b0=a0+(a1-a0)*i/n,b1=a0+(a1-a0)*(i+1)/n,c=(i&1)?PVC.asf:PVC.asf2;
-    swQuad(A,Y(u-HW,b0,0),Y(u+HW,b0,0),Y(u-HW,b1,0),Y(u+HW,b1,0),c);
+  for(let i=0;i<n;i++){const b0=a0+(a1-a0)*i/n,b1=a0+(a1-a0)*(i+1)/n;
     for(const q of[-1,1]){const sc=(i&1)?PVC.cal:PVC.cal2;
       swQuad(A,Y(u+q*HW,b0,.13),Y(u+q*(HW+SW),b0,.13),Y(u+q*HW,b1,.13),Y(u+q*(HW+SW),b1,.13),sc);
       swQuad(A,Y(u+q*HW,b0,.13),Y(u+q*HW,b0,0),Y(u+q*HW,b1,.13),Y(u+q*HW,b1,0),PVC.meio);
       swQuad(A,Y(u+q*(HW+SW),b0,.13),Y(u+q*(HW+SW),b0,0),Y(u+q*(HW+SW),b1,.13),Y(u+q*(HW+SW),b1,0),PVC.meio);
-      pvLine(A,sd,u+q*(HW-.5),b0,u+q*(HW-.5),b1,.14,.015,PVC.bco);                                  // linha de borda
-      for(const f of[6.6,13.2])if(!(i&1))pvLine(A,sd,u+q*f,b0+1,u+q*f,b0+5,.13,.015,PVC.bco);}      // faixas tracejadas
-    pvLine(A,sd,u-.22,b0,u-.22,b1,.14,.015,PVC.fx);pvLine(A,sd,u+.22,b0,u+.22,b1,.14,.015,PVC.fx);}  // centro duplo
+      }
+  }
+  pvTStrip('x6',sd,u-HW,u+HW,a0,a1,8);                                                                 // asfalto de 6 faixas (textura igual à do cruzamento)
   // retorno em U (meio disco com a largura da via): as duas pistas se ligam, servindo de entrada e saída do cruzamento
   const seg=28,pr=[],pr2=[],pr3=[];
   for(let k=0;k<=seg;k++){const th=Math.PI*k/seg;pr.push([u+R*Math.cos(th),a1+R*Math.sin(th)]);pr2.push([u+(R+SW)*Math.cos(th),a1+(R+SW)*Math.sin(th)]);pr3.push([u+R*.5*Math.cos(th),a1+R*.5*Math.sin(th)]);}
   const c0=Y(u,a1,0);for(let k=0;k<seg;k++){const p=pr[k],q=pr[k+1],p2=pr2[k],q2=pr2[k+1];
-    swQuad(A,c0,c0,Y(p[0],p[1],0),Y(q[0],q[1],0),(k&1)?PVC.asf:PVC.asf2);
+    swQuad(A,c0,c0,Y(p[0],p[1],0),Y(q[0],q[1],0),PVC.asf);
     swQuad(A,Y(p[0],p[1],.13),Y(p2[0],p2[1],.13),Y(q[0],q[1],.13),Y(q2[0],q2[1],.13),(k&1)?PVC.cal:PVC.cal2);
     swQuad(A,Y(p2[0],p2[1],.13),Y(p2[0],p2[1],0),Y(q2[0],q2[1],.13),Y(q2[0],q2[1],0),PVC.meio);
-    swQuad(A,Y(p[0],p[1],.13),Y(p[0],p[1],0),Y(q[0],q[1],.13),Y(q[0],q[1],0),PVC.meio);
-    const m=pr3[k],m2=pr3[k+1];swQuad(A,Y(m[0]-.2,m[1],.015),Y(m[0]+.2,m[1],.015),Y(m2[0]-.2,m2[1],.015),Y(m2[0]+.2,m2[1],.015),PVC.fx);}   // linha central da curva
+    swQuad(A,Y(p[0],p[1],.13),Y(p[0],p[1],0),Y(q[0],q[1],.13),Y(q[0],q[1],0),PVC.meio);}
   // postes ao longo das calçadas
   let q=1;for(let a=a0+20;a<a1;a+=42,q=-q)sbProps(u+q*(HW+SW-.8),sd*a,()=>lampada(q,false),Math.PI/2);}
 function sbBuildXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,zn=ZO[zoneAt(u)];
@@ -165,7 +183,7 @@ function sbBuildXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,zn=ZO[zoneAt(u)];
   // fechando a curva: três grandes prédios de frente para o retorno
   for(const[ds,w]of[[0,30],[-34,24],[34,24]]){const P={t:'t',fl:Math.floor(rnd(12,26)),dz:w,dx:rnd(16,22),pal:PALZ[zn]},front=a1+R+SW+3+(ds?4:0),lat=sd*(front+P.dx/2),s=u+ds;
     if(sbDetBlk(s,lat))continue;BLD.push([s,lat,Math.max(P.dx,P.dz)*.75]);
-    sbProps(s,lat,()=>{torre(sd,P.fl,P.dz,P.dx);regBox(P.dx/2+.3,P.dz/2+.3);});
+    sbProps(s,lat,()=>{torre(sd,P.fl,P.dz,P.dx);});
     pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(front-2.5),sd*(front+P.dx+1.6),.0,PVC.conc,.04);SBENT.push([s,sd*(front-1.2),2]);}}
 
 function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}}   // as malhas são fechadas por pvFlush() no fim do cenário

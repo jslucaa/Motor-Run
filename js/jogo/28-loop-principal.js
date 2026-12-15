@@ -165,7 +165,7 @@ function update(dt){
   sea.visible=uOf(P.s)<1700;
   // câmera atrás da moto, seguindo a curva
   if(state!=='run'){P.rel*=Math.exp(-dt*4);P.wr*=Math.exp(-dt*6);}
-  let B=track(P.s,P.lat),fx=Math.sin(B.ph),fz=-Math.cos(B.ph),rx=Math.cos(B.ph),rz=Math.sin(B.ph),y0=B.y,gY=(LV===2?deckStep(dt,B.y+(SB?hubDyH(B.x,B.z,P.hd||0):0)):B.y)+((LV===5||SB)?duneH(P.s,B.x,B.z):0);B.y=gY;
+  let B=track(P.s,P.lat),fx=Math.sin(B.ph),fz=-Math.cos(B.ph),rx=Math.cos(B.ph),rz=Math.sin(B.ph),y0=B.y,gY=(LV===2?deckStep(dt,B.y+(SB?hubDyH(B.x,B.z,P.hd||0):0)+sbDrop(P.s,P.lat)):B.y)+((LV===5||SB)?duneH(P.s,B.x,B.z):0);B.y=gY;
   const WH=wheelsSample(B,y0,P.hd||0,dt);if(WH.on){gY+=WH.dm;B.y=gY;}   // suspensão roda por roda: a altura do carro é a média das 4 rodas
   SBRG=SB?.8*envHB(-B.z,B.x):0;
   if(AIRON&&dt>0){const ld=airStep(P,gY,P.sp,dt,state==='run'||state==='slide',roofAt(P.s,P.lat),ceilAt(P.s,P.lat));airRoll(P,dt,P.xv,P.lat,P.rel,!!PV.car);B.y=P.sy;

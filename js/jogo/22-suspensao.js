@@ -59,9 +59,9 @@ function wheelsSample(B,y0,hd,dt){
   const fx=Math.sin(hd),fz=-Math.cos(hd),rx=Math.cos(hd),rz=Math.sin(hd);                 // frente e direita do veículo (mundo)
   const tfx=Math.sin(B.ph),tfz=-Math.cos(B.ph),trx=Math.cos(B.ph),trz=Math.sin(B.ph);    // frente e direita da pista
   const dun=(LV===5||SB),hub=(LV===2&&SB);
-  const H=(a,b)=>{const ox=fx*a+rx*b,oz=fz*a+rz*b,x=B.x+ox,z=B.z+oz,t=track(P.s+ox*tfx+oz*tfz,P.lat+ox*trx+oz*trz);
-    return t.y+(hub?hubDy1(x,z):0)+(dun?duneH(P.s,x,z):0);};
-  const hc=y0+(hub?hubDyH(B.x,B.z,hd):0)+(dun?duneH(P.s,B.x,B.z):0);                     // altura que o jogo já usava (centro do carro)
+  const H=(a,b)=>{const ox=fx*a+rx*b,oz=fz*a+rz*b,x=B.x+ox,z=B.z+oz,ws=P.s+ox*tfx+oz*tfz,wl=P.lat+ox*trx+oz*trz,t=track(ws,wl);
+    return t.y+(hub?hubDy1(x,z):0)+(dun?duneH(P.s,x,z):0)+sbDrop(ws,wl);};
+  const hc=y0+(hub?hubDyH(B.x,B.z,hd):0)+(dun?duneH(P.s,B.x,B.z):0)+sbDrop(P.s,P.lat);                     // altura que o jogo já usava (centro do carro)
   const a=L/2,b=T/2;let fl,fr,bl,br;
   if(PV.car){fl=H(a,-b)-hc;fr=H(a,b)-hc;bl=H(-a,-b)-hc;br=H(-a,b)-hc;}
   else{fl=fr=H(a,0)-hc;bl=br=H(-a,0)-hc;}
