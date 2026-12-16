@@ -81,9 +81,9 @@ function sbPieceDims(zn,k,urb){const big=BIGC[zn],pal=PALZ[zn],r=Math.random();
   if(r<.12&&zn>=2&&zn<=7)return{t:'f',dx:10,dz:12,pal};
   if(r<.3&&(zn===3||zn===4))return{t:'g',dx:10,dz:18,pal};
   return{t:'c',dx:rnd(7,10),dz:rnd(7,11),pal};}
-function sbPieceDeep(P){return P.dx+(P.t==='c'||P.t==='f'?4.2:P.t==='g'?0:2.4);}   // profundidade ocupada (inclui cerca/toldos da frente)
+function sbPieceDeep(P){return Math.max(P.dx,P.dz)+(P.t==='c'||P.t==='f'?4.2:P.t==='g'?0:2.4);}   // profundidade ocupada (o maior lado da construção, inclui cerca/toldos da frente — evita a construção invadir a pista quando dz>dx)
 function sbPieceMake(P,q){if(P.t==='c')casa(q,P.pal,{dx:P.dx,wz:P.dz});else if(P.t==='p')predio(q,P.pal,P.fl,P.dz,P.dx);else if(P.t==='t')torre(q,P.fl,P.dz,P.dx);
-  else if(P.t==='g')galpao(q);else fazenda(q);}   // sem colisão sólida: o sandbox é livre para dirigir por onde quiser
+  else if(P.t==='g')galpao(q);else fazenda(q);regBox(P.dx/2+.3,P.dz/2+.3);}
 
 // ---------- planejamento das ruas ----------
 function sbStrNear(d,lat,rad){if(!SB||!SBST.length)return false;const sd=lat<0?-1:1,a=Math.abs(lat);
@@ -149,7 +149,7 @@ function sbBuildStreet(st){const{u,sd,len,ur,n,ah,sw}=st,L0=PV_L0[sd>0?0:1],zn=Z
   {const R=ah+sw+8,front=aEnd+2*R+2.8,P=ur?{t:Math.random()<.5?'t':'p',fl:Math.floor(rnd(8,22)),dz:Math.min(30,2*st.hw+rnd(8,16)),dx:rnd(14,20),pal:PALZ[zn]}:{t:'g',dx:10,dz:18,pal:PALZ[zn]},
       lat=sd*(front+P.dx/2),s=u;
     if(!sbDetBlk(s,lat)){BLD.push([s,lat,Math.max(P.dx,P.dz)*.75]);
-      sbProps(s,lat,()=>{if(P.t==='t')torre(sd,P.fl,P.dz,P.dx);else if(P.t==='p')predio(sd,P.pal,Math.floor(rnd(5,10)),P.dz,P.dx);else galpao(sd);});
+      sbProps(s,lat,()=>{if(P.t==='t')torre(sd,P.fl,P.dz,P.dx);else if(P.t==='p')predio(sd,P.pal,Math.floor(rnd(5,10)),P.dz,P.dx);else galpao(sd);regBox(P.dx/2+.3,P.dz/2+.3);});
       pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(front-3),sd*(front+P.dx+1.6),.0,PVC.conc,.04);
       SBENT.push([s,sd*(front-1.2),2]);}}}
 
@@ -180,11 +180,14 @@ function sbBuildXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,zn=ZO[zoneAt(u)];
     sbProps(s,lat,()=>sbPieceMake(P2,q),Math.PI/2);
     pvRect(u+q*(HW+SW),s+q*(P2.dx/2+1.6),lat-P2.dz/2-1.6,lat+P2.dz/2+1.6,.0,PVC.conc,.04);
     SBENT.push([u+q*(HW+SW+.8),lat,2]);}
-  // fechando a curva: três grandes prédios de frente para o retorno
-  for(const[ds,w]of[[0,30],[-34,24],[34,24]]){const P={t:'t',fl:Math.floor(rnd(12,26)),dz:w,dx:rnd(16,22),pal:PALZ[zn]},front=a1+R+SW+3+(ds?4:0),lat=sd*(front+P.dx/2),s=u+ds;
-    if(sbDetBlk(s,lat))continue;BLD.push([s,lat,Math.max(P.dx,P.dz)*.75]);
-    sbProps(s,lat,()=>{torre(sd,P.fl,P.dz,P.dx);});
-    pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(front-2.5),sd*(front+P.dx+1.6),.0,PVC.conc,.04);SBENT.push([s,sd*(front-1.2),2]);}}
+  // fechando a curva: três grandes prédios de frente para o retorno (clareado o bastante para nunca invadir o disco do retorno, raio R+SW)
+  const cen=a1+R;
+  for(const[ds,w]of[[0,30],[-34,24],[34,24]]){const P={t:'t',fl:Math.floor(rnd(12,26)),dz:w,dx:rnd(16,22),pal:PALZ[zn]},s=u+ds,
+      distOK=Math.max(0,R+SW+4-Math.abs(ds)),   // quanto falta, em LAT, para o ponto (s,·) sair do disco do retorno (0 se |ds|>=R+SW+4, já fora)
+      lat0=cen+distOK+P.dz/2+2,front=lat0-P.dx/2,sd2=sd*lat0;
+    if(sbDetBlk(s,sd2))continue;BLD.push([s,sd2,Math.max(P.dx,P.dz)*.75]);
+    sbProps(s,sd2,()=>{torre(sd,P.fl,P.dz,P.dx);regBox(P.dx/2+.3,P.dz/2+.3);});
+    pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(lat0-P.dx/2-1.6),sd*(lat0+P.dx/2+1.6),.0,PVC.conc,.04);SBENT.push([s,sd*(lat0-P.dx/2-1.2),2]);}}
 
 function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}}   // as malhas são fechadas por pvFlush() no fim do cenário
 

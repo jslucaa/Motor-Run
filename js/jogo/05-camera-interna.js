@@ -41,10 +41,11 @@ function unoStep(dt,show){
 //   3 = reto | 4, 5, 6, 7, 9 = direita crescendo | 1 = curva totalmente à direita.   Para reordenar, troque os números da lista p (não precisa renomear arquivos).
 // n  = posição do quadro "reto" na lista (começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
 // max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1 (o primeiro, -999, é o do drift)
-const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7,9,1].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29,36,43]};
+const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29]};
+// kadett-piloto-1 (mão atrás da cabeça) e kadett-piloto-9 (mão alta demais para o volante) ficaram fora: em nenhum ângulo as mãos encostavam no aro; o 7 cobre toda a curva forte à direita.
 const KSUP=!!(window.CSS&&CSS.supports&&CSS.supports('mix-blend-mode','plus-lighter'));   // troca de quadro sem opacidade total: as duas imagens SOMAM 100%
-const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8','intp9','intp10'];
-const KW={a:0,v:0,pose:4,tg:4,ch:[4],hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0,0,0]};
+const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8'];
+const KW={a:0,v:0,pose:4,tg:4,ch:[4],hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0]};
 function kadPrep(){
   const on=PV.type==='kadett'&&!PV.who;
   // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
