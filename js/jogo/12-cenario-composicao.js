@@ -64,7 +64,7 @@ function viaQ(u,lat){
   return VQ;}
 function viaDist(q,l,V){V=V||VIA;let m=1e9;for(const A of[V.pts,V.ext])for(let i=0;i<A.length;i++){const dx=A[i].q-q,dy=A[i].l-l,dd=dx*dx+dy*dy;if(dd<m)m=dd;}return Math.sqrt(m);}
 function vBlk(s,lat){for(const V of VIAS){if(s<V.u0-16||s>V.u1+16||lat<V.l0-16||lat>V.l1+16)continue;if(viaDist(s-V.d.uE,lat,V)<22)return true;}return false;}
-let CVSV=null;
+// CVSV agora é declarada em 02-pedestres-3d.js
 function planDet(){
   if(CVSV)return CVSV;
   const cv=CURVES.map(c=>c.slice());cv.push([5950,320,1.57]);cv.sort((a,b)=>a[0]-b[0]);let k=0,ni=0,oi=0;
@@ -413,7 +413,7 @@ function city2(){
   if(LV===5){z(-45,22,24,90,0);z(L-80,L+80,24,90,0);}
   if(SB){z(-760,-640,50,800,-1);z(-1060,-940,50,800,-1);z(-1860,-1740,14,800,1);z(-850,-550,330,800,-1);z(-1150,-850,330,800,-1);z(-1950,-1650,330,800,1);z(-2490,-2000,22,160,0);}
   CLRON=true;})();
-(function buildScenery(){if(LV===2)planDet();if(SB)sbPlanStreets();if(LV>=3){(LV===3?forest3:LV===4?mud4:desert5)();return;}
+(function buildScenery(){if(LV===2)planDet();if(SB){sbPlanStreets();sbPlanHills();buildGroundMesh();}if(LV>=3){(LV===3?forest3:LV===4?mud4:desert5)();return;}
   const rowLat=(sd,row,d)=>{const f=12.5*fork(d);return sd*(row===1?rnd(26,34)+f+(sd<0?34:0):row===2?rnd(46,72)+f+(sd<0?34:0):(row===4?rnd(175,250):rnd(92,160))+f+(sd<0?36:0));};
   // 3 fileiras de construções em cada lado (as mais distantes aparecem muito mais longe graças à névoa maior)
   for(const [row,st] of (SB?[[1,[22,32]]]:[[1,[22,32]],[2,[30,46]],[3,[55,95]]].concat(LV===2?[[4,[60,90]]]:[])))   // sandbox: as fileiras 2-4 agora ficam ao longo das ruas de acesso (11b-ruas-acesso.js)

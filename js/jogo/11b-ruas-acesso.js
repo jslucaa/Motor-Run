@@ -8,14 +8,9 @@
    3) Lotes: toda casa/prédio/torre/galpão ganha um piso de concreto em volta e uma passagem até a calçada ou a rua mais próxima.
    4) Pessoas andando, conversando e paradas ao longo de todas essas ruas; e as ruas aparecem no mini-mapa/mapa completo.
    Tudo é desenhado em malhas simples com cor por vértice (mesma técnica das calçadas), seguindo o relevo do chão. */
-var BFP=null;                         // pegada da última construção criada: ['c'|'p'|'t'|'g', profundidade (eixo x local), largura (eixo z local)]
-var SBST=[];                          // ruas de acesso planejadas
-var SBXE=[];                          // continuações das ruas dos cruzamentos
-var SBENT=[];                         // entradas de construções (para colocar gente parada): [s, lat, intensidade]
+// BFP, SBST, SBXE, SBENT, SBHIL e PV_L0/PV_E0/PV_SLOT são declaradas cedo em 02-pedestres-3d.js: o relevo (06-pbr-e-texturas.js) precisa delas prontas antes de desenhar a malha do chão.
+var BFP=null;   // pegada da última construção criada: ['c'|'p'|'t'|'g', profundidade (eixo x local), largura (eixo z local)]  — redeclarado aqui com 'var' não reseta o valor já existente
 const PVA={};                         // acumuladores de malha por trecho de 600 m
-const PV_L0=[22.6,58.6];              // |lat| onde a rua começa depois da calçada da avenida: [lado direito, lado esquerdo]
-const PV_E0=26;                       // distância (m) a partir daí até onde começam as construções dos dois lados da rua
-const PV_SLOT=24;                     // espaço ao longo da rua reservado para cada construção
 const PVLT=[-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700];   // linhas laterais da malha do chão do sandbox (06-pbr-e-texturas.js)
 const PVWG=a=>a<=70?1:a>=220?0:(()=>{const x=(a-70)/150;return 1-x*x*(3-2*x);})();
 const PVMV=(s,lt)=>-1+(elevO(s)+1)*PVWG(Math.abs(lt))-.12;          // altura de um vértice da malha do chão
@@ -89,7 +84,7 @@ function sbPieceMake(P,q){if(P.t==='c')casa(q,P.pal,{dx:P.dx,wz:P.dz});else if(P
 function sbXBound(u,sd){if(!SB)return sd>0?90:150;const e=SBXE.find(e=>e.u===u&&e.sd===sd);return e?e.a1+2*e.R+6:(sd>0?90:150);}
 
 // ---------- morros com mato: preenchem o vazio atrás dos prédios, entre uma rua de acesso e a seguinte, e cercam o fim de cada rua ----------
-var SBHIL=[];   // {s,lat,R,H} no sistema (s,lat) original da pista
+// SBHIL (lista de morros) também declarada em 02-pedestres-3d.js
 function sbPlanHills(){SBHIL.length=0;if(!SB)return;
   for(const sd of[1,-1]){const L0=PV_L0[sd>0?0:1],list=SBST.filter(st=>st.sd===sd).sort((a,b)=>a.u-b.u);
     for(let i=0;i<list.length;i++){const st=list[i],nx=list[i+1],mid=nx?(st.u+nx.u)/2:null,gap=nx?nx.u-st.u:999;
@@ -213,7 +208,7 @@ function sbBuildXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,zn=ZO[zoneAt(u)];
     sbProps(s,sd2,()=>{torre(sd,P.fl,P.dz,P.dx);regBox(P.dx/2+.3,P.dz/2+.3);});
     pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(lat0-P.dx/2-1.6),sd*(lat0+P.dx/2+1.6),.0,PVC.conc,.04);SBENT.push([s,sd*(lat0-P.dx/2-1.2),2]);}}
 
-function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}sbPlanHills();sbBuildHills();}   // as malhas são fechadas por pvFlush() no fim do cenário; os morros entram no relevo via gy() (07-cenario-geometria.js)
+function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}sbBuildHills();}   // sbPlanStreets()/sbPlanHills() já rodaram cedo (06-pbr-e-texturas.js), antes do relevo ser desenhado; aqui só falta construir (vegetação inclusive)
 
 // ---------- pessoas nas ruas novas ----------
 // caminhante que anda de um lado para o outro num trecho do caminho (mesmo modelo dos pedestres das ruas alternativas: m=4)

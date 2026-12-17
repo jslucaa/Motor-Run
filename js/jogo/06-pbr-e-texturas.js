@@ -164,11 +164,12 @@ gmat.onBeforeCompile=sh=>{sh.uniforms.uMix=gU.uMix;sh.uniforms.uWet=gU.uWet;sh.u
 const GW=SB?9000:2800,GL=L+2800+(SB?3600:0),gpg=new THREE.PlaneGeometry(GW,GL);{const uv=gpg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*GW/TSZ,uv.getY(i)*GL/TSZ);}
 const ground=new THREE.Mesh(gpg,gmat);if(PBR)ground.receiveShadow=true;
 ground.rotation.x=-Math.PI/2;ground.position.set(0,-1,-L/2+(SB?1800:0));scene.add(ground);
-(function(){if(LV===3){strip3();return;}const pos=[],uvs=[],idx=[],n=Math.floor((L+520+180)/6),LT=LV===5?[-1400,-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700,1400]:[-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700],m=LT.length,wg=a=>LV===5?1:a<=70?1:a>=220?0:(()=>{const x=(a-70)/150;return 1-x*x*(3-2*x);})();
-  for(let i=0;i<=n;i++){const s=-180+i*6;for(const lt of LT){const p=trackO(s,lt);pos.push(p.x,-1+(p.y-hillH(s,lt)+1)*wg(Math.abs(lt))-.12,p.z);uvs.push(lt/TSZ,s/TSZ);}
+function buildGroundMesh(){if(LV===3){strip3();return;}const pos=[],uvs=[],idx=[],n=Math.floor((L+520+180)/6),LT=LV===5?[-1400,-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700,1400]:[-700,-460,-300,-200,-130,-90,-45,0,45,90,130,200,300,460,700],m=LT.length,wg=a=>LV===5?1:a<=70?1:a>=220?0:(()=>{const x=(a-70)/150;return 1-x*x*(3-2*x);})();
+  for(let i=0;i<=n;i++){const s=-180+i*6;for(const lt of LT){const p=trackO(s,lt);pos.push(p.x,-1+(p.y-hillH(s,lt)+1)*wg(Math.abs(lt))-.12+(SB?sbHillH(s,lt):0),p.z);uvs.push(lt/TSZ,s/TSZ);}
     if(i<n){const k=i*m;for(let j2=0;j2<m-1;j2++)idx.push(k+j2,k+j2+1,k+j2+m,k+j2+1,k+j2+m+1,k+j2+m);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex(idx);g.computeVertexNormals();
-  scene.add(new THREE.Mesh(g,ground.material));})();
+  scene.add(new THREE.Mesh(g,ground.material));}
+if(!SB)buildGroundMesh();   // no sandbox, só depois que 11b-ruas-acesso.js planejar ruas/morros (chamada em buildScenery, 12-cenario-composicao.js), senão o relevo nasceria sem os morros novos
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(1300,2300),new THREE.MeshLambertMaterial({color:0x3d93c9}));
 sea.rotation.x=-Math.PI/2;sea.position.set(-700,-.02,-950);scene.add(sea);
 (function(){
