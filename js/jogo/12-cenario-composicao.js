@@ -96,14 +96,18 @@ function xcarsUpdate(dt){
         if(gap<1e8){vm=Math.min(vm,gap>0?Math.sqrt(2*5*gap):0);if(gap<-.6)c.lat-=c.dir*Math.min(-gap,5*dt);}
         if(c.stun>0){c.stun-=dt;vm=0;}
         c.v+=clamp(vm-c.v,-12*dt,3.5*dt);c.lat+=c.dir*c.v*dt;
-        if(c.dir>0&&c.lat>90){c.lat=-150;while(x.cars.some(o=>o!==c&&o.ln===c.ln&&Math.abs(o.lat-c.lat)<12))c.lat-=8;}else if(c.dir<0&&c.lat<-150){c.lat=90;while(x.cars.some(o=>o!==c&&o.ln===c.ln&&Math.abs(o.lat-c.lat)<12))c.lat+=8;}}
+        const lo=x.lo!==undefined?x.lo:-150,hi=x.hi!==undefined?x.hi:90;   // alcance total do vai-e-vem: cruzamento + a extensão de 11b-ruas-acesso.js, quando existir
+        if(c.dir>0&&c.lat>hi){c.lat=lo;while(x.cars.some(o=>o!==c&&o.ln===c.ln&&Math.abs(o.lat-c.lat)<12))c.lat-=8;}else if(c.dir<0&&c.lat<lo){c.lat=hi;while(x.cars.some(o=>o!==c&&o.ln===c.ln&&Math.abs(o.lat-c.lat)<12))c.lat+=8;}}
       const t=trackO(c.u,c.lat),yaw=phiO(c.u)+(c.dir>0?Math.PI/2:-Math.PI/2);
       c.g.position.set(t.x,gy(c.u,c.lat),t.z);c.sd.position.set(t.x,gy(c.u,c.lat)+.04,t.z);v3Pose(c,yaw,0,0,go?dt:0);c.sd.rotation.z=-yaw;}}}
 function buildXCars(){
-  XING.forEach(x=>{for(let ln=0;ln<6;ln++){const dir=ln<3?1:-1,off=ln<3?-(3.3+6.5*ln):(3.3+6.5*(ln-3));
-    for(let k=0;k<3;k++){const sp={car:true,t:pick(['fusca','uno','kombi','escort','kadett']),ci:Math.floor(Math.random()*9),ri:0,si:Math.floor(Math.random()*6),ki:Math.floor(Math.random()*3)};
+  XING.forEach(x=>{
+    x.lo=-(sbXBound?sbXBound(x.u,-1):150);x.hi=sbXBound?sbXBound(x.u,1):90;   // 11b-ruas-acesso.js: até onde a rua do cruzamento foi estendida de cada lado (-150/90 quando não houver extensão)
+    const span=x.hi-x.lo,nk=Math.max(3,Math.round(span/95));   // carros por faixa, mantendo a mesma densidade de antes (1 a cada ~95 m) mesmo com a rua mais longa
+    for(let ln=0;ln<6;ln++){const dir=ln<3?1:-1,off=ln<3?-(3.3+6.5*ln):(3.3+6.5*(ln-3));
+    for(let k=0;k<nk;k++){const sp={car:true,t:pick(['fusca','uno','kombi','escort','kadett']),ci:Math.floor(Math.random()*9),ri:0,si:Math.floor(Math.random()*6),ki:Math.floor(Math.random()*3)};
       const m=makeVeh3D(sp),g=m.group;scene.add(g);const sd=new THREE.Mesh(OSG,OSM);sd.rotation.x=-Math.PI/2;sd.scale.set(sp.t==='kombi'?1.45:1.3,sp.t==='kombi'?2.8:2.4,1);scene.add(sd);
-      x.cars.push({ln,dir,u:x.u+off,lat:dir>0?-150+k*80+rnd(0,26):90-k*80-rnd(0,26),v:0,v0:rnd(11,15),g,sd,m3:m,stun:0});}}});}
+      x.cars.push({ln,dir,u:x.u+off,lat:dir>0?x.lo+k*(span/nk)+rnd(0,span/nk*.3):x.hi-k*(span/nk)-rnd(0,span/nk*.3),v:0,v0:rnd(11,15),g,sd,m3:m,stun:0});}}});}
 // pedestres: atravessam quando o sinal fecha para os carros
 const _pd=new THREE.Object3D();
 function pedUpdate(dt){

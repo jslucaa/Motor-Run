@@ -85,12 +85,36 @@ function sbPieceDeep(P){return Math.max(P.dx,P.dz)+(P.t==='c'||P.t==='f'?4.2:P.t
 function sbPieceMake(P,q){if(P.t==='c')casa(q,P.pal,{dx:P.dx,wz:P.dz});else if(P.t==='p')predio(q,P.pal,P.fl,P.dz,P.dx);else if(P.t==='t')torre(q,P.fl,P.dz,P.dx);
   else if(P.t==='g')galpao(q);else fazenda(q);regBox(P.dx/2+.3,P.dz/2+.3);}
 
+// até onde a rua do cruzamento (a de sempre + a extensão nova) vai de cada lado — usado por buildXCars/xcarsUpdate (12-cenario-composicao.js) para o trânsito alcançar a extensão toda
+function sbXBound(u,sd){if(!SB)return sd>0?90:150;const e=SBXE.find(e=>e.u===u&&e.sd===sd);return e?e.a1+2*e.R+6:(sd>0?90:150);}
+
+// ---------- morros com mato: preenchem o vazio atrás dos prédios, entre uma rua de acesso e a seguinte, e cercam o fim de cada rua ----------
+var SBHIL=[];   // {s,lat,R,H} no sistema (s,lat) original da pista
+function sbPlanHills(){SBHIL.length=0;if(!SB)return;
+  for(const sd of[1,-1]){const L0=PV_L0[sd>0?0:1],list=SBST.filter(st=>st.sd===sd).sort((a,b)=>a.u-b.u);
+    for(let i=0;i<list.length;i++){const st=list[i],nx=list[i+1],mid=nx?(st.u+nx.u)/2:null,gap=nx?nx.u-st.u:999;
+      // morro no vão entre esta rua e a seguinte (atrás da fileira de prédios), só se sobrar espaço de verdade
+      if(nx&&gap>70){const R=Math.min(55,gap/2-18),depth=L0+PV_E0+st.len*.55;
+        if(R>14){SBHIL.push({s:mid,lat:sd*depth,R,H:rnd(5,9)});SBHIL.push({s:mid,lat:sd*(depth+R*.7),R:R*.75,H:rnd(4,7)});}}
+      // cadeia de morros cercando o fim da rua, além do prédio que a fecha
+      const aEnd=L0+st.len,Rr=st.ah+st.sw+8,back=aEnd+2*Rr+st.ah*2+26;
+      for(const[du,dl,R,H]of[[0,0,30,11],[-34,10,24,8],[34,10,24,8],[-60,30,22,7],[60,30,22,7]])
+        SBHIL.push({s:st.u+du,lat:sd*(back+dl),R,H});}}}
+function sbHillH(s,lat){if(!SB||!SBHIL.length)return 0;let h=0;
+  for(const H of SBHIL){if(Math.abs(s-H.s)>H.R+2)continue;const r=Math.hypot(s-H.s,lat-H.lat);if(r<H.R)h+=H.H*ss(1-r/H.R);}
+  return h;}
+function sbBuildHills(){if(!SB)return;for(const H of SBHIL){
+    // vegetação por cima: mais densa perto do topo, árvores e arbustos variados
+    const n=Math.max(4,Math.round(H.R*H.R/190));
+    for(let k=0;k<n;k++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*H.R*.92,s=H.s+Math.cos(a)*r,lat=H.lat+Math.sin(a)*r;
+      if(sbDetBlk(s,lat))continue;propsAt(s,lat,()=>Math.random()<.4?arbusto():treeFor(ZO[zoneAt(s)],false));}}}
+
 // ---------- planejamento das ruas ----------
 function sbStrNear(d,lat,rad){if(!SB||!SBST.length)return false;const sd=lat<0?-1:1,a=Math.abs(lat);
   for(const st of SBST){if(st.sd!==sd)continue;if(Math.abs(d-st.u)<st.hw+1.6+rad*.75+1&&a<PV_L0[sd>0?0:1]+st.len+6)return true;}return false;}
-function sbPlanStreets(){SBST.length=0;SBXE.length=0;SBENT.length=0;if(!SB)return;
+function sbPlanStreets(){SBST.length=0;SBXE.length=0;SBENT.length=0;SBHIL.length=0;if(!SB)return;
   // continuação das ruas dos cruzamentos: reta de ~300 m + retorno em U; área liberada para árvores/postes
-  for(const x of XING)for(const sd of[1,-1]){const a0=sd>0?82:150,a1=a0+Math.round(rnd(270,330)),R=20;
+  for(const x of XING)for(const sd of[1,-1]){const a0=sd>0?82:150,a1=a0+Math.round(rnd(95,130)),R=26;
     SBXE.push({u:x.u,sd,a0,a1,R,HW:20,SW:3.4});CLR.push([x.u-58,x.u+58,a0-2,a1+R+36,sd]);}
   for(const sd of[1,-1]){const L0=PV_L0[sd>0?0:1];let u=60+rnd(0,60);
     for(;u<L-60;u+=rnd(150,225)){
@@ -189,7 +213,7 @@ function sbBuildXExt(e){const{u,sd,a0,a1,R,HW,SW}=e,zn=ZO[zoneAt(u)];
     sbProps(s,sd2,()=>{torre(sd,P.fl,P.dz,P.dx);regBox(P.dx/2+.3,P.dz/2+.3);});
     pvRect(s-P.dz/2-1.6,s+P.dz/2+1.6,sd*(lat0-P.dx/2-1.6),sd*(lat0+P.dx/2+1.6),.0,PVC.conc,.04);SBENT.push([s,sd*(lat0-P.dx/2-1.2),2]);}}
 
-function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}}   // as malhas são fechadas por pvFlush() no fim do cenário
+function sbStreetsBuild(){if(!SB)return;for(const st of SBST){sbDrawStreet(st);sbBuildStreet(st);}for(const e of SBXE){sbDrawXExt(e);sbBuildXExt(e);}sbPlanHills();sbBuildHills();}   // as malhas são fechadas por pvFlush() no fim do cenário; os morros entram no relevo via gy() (07-cenario-geometria.js)
 
 // ---------- pessoas nas ruas novas ----------
 // caminhante que anda de um lado para o outro num trecho do caminho (mesmo modelo dos pedestres das ruas alternativas: m=4)
