@@ -41,19 +41,24 @@ function unoStep(dt,show){
 //   3 = reto | 4, 5, 6, 7, 9 = direita crescendo | 1 = curva totalmente à direita.   Para reordenar, troque os números da lista p (não precisa renomear arquivos).
 // n  = posição do quadro "reto" na lista (começando em 0)    hx,hy = centro do volante na arte (1186x880)    ws = tamanho do recorte do volante
 // max = giro máximo do volante (graus)    th[i] = ângulo do volante (graus, + = direita) em que o jogador passa do quadro i para o i+1 (o primeiro, -999, é o do drift)
-const KADL={w:"assets/img/kadett-volante.webp",p:[8,2,11,10,3,4,5,6,7].map(i=>"assets/img/kadett-piloto-"+i+".webp"),n:4,hx:420,hy:553,ws:270,max:48,th:[-999,-32,-20,-8,8,15,22,29]};
-// kadett-piloto-1 (mão atrás da cabeça) e kadett-piloto-9 (mão alta demais para o volante) ficaram fora: em nenhum ângulo as mãos encostavam no aro; o 7 cobre toda a curva forte à direita.
+const KADL={w:"assets/img/kadett-volante.webp",p:["assets/img/kadett-piloto-8.webp","assets/img/kadett-lucas-01.webp","assets/img/kadett-lucas-02.webp","assets/img/kadett-lucas-03.webp","assets/img/kadett-lucas-04.webp","assets/img/kadett-lucas-05.webp","assets/img/kadett-lucas-06.webp","assets/img/kadett-lucas-07.webp","assets/img/kadett-lucas-08.webp","assets/img/kadett-lucas-09.webp","assets/img/kadett-lucas-10.webp","assets/img/kadett-lucas-11.webp","assets/img/kadett-lucas-12.webp","assets/img/kadett-lucas-13.webp","assets/img/kadett-lucas-14.webp","assets/img/kadett-lucas-15.webp","assets/img/kadett-lucas-16.webp","assets/img/kadett-lucas-17.webp","assets/img/kadett-lucas-18.webp","assets/img/kadett-lucas-19.webp","assets/img/kadett-lucas-20.webp","assets/img/kadett-lucas-21.webp","assets/img/kadett-lucas-22.webp","assets/img/kadett-lucas-23.webp","assets/img/kadett-lucas-24.webp","assets/img/kadett-lucas-25.webp","assets/img/kadett-lucas-26.webp","assets/img/kadett-lucas-27.webp","assets/img/kadett-lucas-28.webp","assets/img/kadett-lucas-29.webp","assets/img/kadett-lucas-30.webp","assets/img/kadett-lucas-31.webp","assets/img/kadett-lucas-32.webp","assets/img/kadett-lucas-33.webp","assets/img/kadett-lucas-34.webp","assets/img/kadett-lucas-35.webp","assets/img/kadett-lucas-36.webp","assets/img/kadett-lucas-37.webp","assets/img/kadett-lucas-38.webp","assets/img/kadett-lucas-39.webp","assets/img/kadett-lucas-40.webp","assets/img/kadett-lucas-41.webp","assets/img/kadett-lucas-42.webp","assets/img/kadett-lucas-43.webp","assets/img/kadett-lucas-44.webp","assets/img/kadett-lucas-45.webp"],n:23,hx:420,hy:553,ws:270,max:48,th:[-999,-44.0,-42.0,-39.9,-37.9,-35.8,-33.8,-31.7,-29.7,-27.6,-25.6,-23.5,-21.5,-19.4,-17.4,-15.3,-13.3,-11.3,-9.2,-7.2,-5.1,-3.1,-1.0,1.0,3.1,5.1,7.2,9.2,11.3,13.3,15.3,17.4,19.4,21.5,23.5,25.6,27.6,29.7,31.7,33.8,35.8,37.9,39.9,42.0,44.0]};
+// p[0] é o quadro de drift (mão fora do volante); p[1..45] são os 45 quadros novos do Lucas (fotos kadett-lucas-01..45.webp), cobrindo esquerda->direita em sequência de upload;
+// n=23 é o quadro usado como "reto" (meio aproximado da sequência). Se o sentido da curva parecer invertido, ou a transição parecer errada em algum trecho, é só avisar — a ordem é a melhor leitura
+// visual que deu pra fazer das fotos; não há garantia de que bateu exatamente com o sentido que elas foram tiradas.
 const KSUP=!!(window.CSS&&CSS.supports&&CSS.supports('mix-blend-mode','plus-lighter'));   // troca de quadro sem opacidade total: as duas imagens SOMAM 100%
-const KE=['intp0','intp1','intp2','intp3','intp4','intp5','intp6','intp7','intp8'];
-const KW={a:0,v:0,pose:4,tg:4,ch:[4],hold:0,vis:0,top:null,dl:0,op:[0,0,0,0,1,0,0,0,0]};
+const KE=KADL.p.map((_,i)=>'kdfr'+i);   // elementos próprios do Kadett (não reaproveitam intp0..intp2, que são do Uno), criados em kadPrep()
+const KW={a:0,v:0,pose:KADL.n,tg:KADL.n,ch:[KADL.n],hold:0,vis:0,top:null,dl:0,op:KE.map((_,i)=>i===KADL.n?1:0)};
+// cria logo (uma única vez, no carregamento) os elementos de imagem do Kadett dentro de #intpw, por cima do volante —
+// assim existem desde o menu, antes mesmo de kadPrep() rodar (o próprio menu já limpa/zera esses elementos ao abrir)
+(function kadMk(){const g=$('intpw');for(const id of KE){if(document.getElementById(id))continue;const e=document.createElement('img');e.id=id;e.alt='';
+  e.style.cssText='position:fixed;left:0;top:0;display:none;pointer-events:none;max-width:none;user-select:none;-webkit-user-drag:none';
+  g.appendChild(e);}})();
 function kadPrep(){
   const on=PV.type==='kadett'&&!PV.who;
-  // ordem original das camadas: volante -> quadros 1..8 (o último da lista fica por cima)
-  {const g=$('intpw');for(const id of KE)g.appendChild($(id));}
   KE.forEach((id,i)=>{const e=$(id);
     e.style.mixBlendMode=(on&&KSUP)?'plus-lighter':'';
     if(on){e.src=KADL.p[i];warmImg(e);e.style.display='none';e.style.opacity=i===KADL.n?'1':'0';}
-    else if(i>2){e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});   // os 3 primeiros são do Uno (unoPrep cuida deles)
+    else{e.removeAttribute('src');e.style.display='none';e.style.opacity='0';}});
   if(on){const w=$('intw');w.src=KADL.w;warmImg(w);w.style.display='none';w.style.transform='';}
   KW.a=0;KW.v=0;KW.pose=KADL.n;KW.tg=KADL.n;KW.ch=[KADL.n];KW.hold=0;KW.vis=0;KW.top=null;KW.dl=0;KW.op=KE.map((id,i)=>i===KADL.n?1:0);
 }
@@ -61,14 +66,20 @@ function kadPrep(){
 // Como são 8 quadros, o jogador passa pelos quadros intermediários um a um (vira uma pequena animação de braços) em vez de pular.
 function kadStep(dt,show){
   const EL=['intw'].concat(KE);
-  if(!show){if(KW.vis){KW.vis=0;for(const id of EL)$(id).style.display='none';}return;}
+  if(!show){if(KW.vis){KW.vis=0;for(const id of EL)$(id).style.display='none';$('int').style.transform=$('intb').style.transform=$('intpw').style.transform='';}return;}
   if(!KW.vis){KW.vis=1;for(const id of EL)$(id).style.display='block';}
   const run=state==='run'||state==='count'||state==='slide',MAX=KADL.max*Math.PI/180,tg=run?clamp(P.stI||0,-1,1)*MAX:0;
   const h=Math.min(dt,.05),n=Math.max(1,Math.ceil(h/.008)),sd=h/n,now=performance.now()/1000;
   for(let i=0;i<n;i++){const sh=(Math.sin(now*47+i)+Math.sin(now*31))*(.9*Math.min(1,P.wob||0)+((P.zz===1&&P.sp>3)?.35:0));
     KW.v+=(170*(tg-KW.a)-20*KW.v+sh*14)*sd;KW.a+=KW.v*sd;}
   KW.a=clamp(KW.a,-MAX*1.35,MAX*1.35);const deg=KW.a*180/Math.PI;
-  $('intw').style.transform='rotate('+deg.toFixed(2)+'deg)';
+  // balanço do carro: tremor leve e constante (motor/estrada) + mais forte com a velocidade e em terreno ruim — carroceria, painel, volante e Lucas se movem juntos, como se estivéssemos de fato dentro do carro
+  const sp=Math.min(1,(P.sp||0)/26),rg=Math.min(1,(P.zz===1?1:0)+(LV>=4?.6:0)),
+    bx=Math.sin(now*9.1)*.35+Math.sin(now*2.3)*.5*sp+Math.sin(now*13.7)*.4*rg,
+    by=Math.sin(now*7.4+1.3)*.3+Math.cos(now*3.1)*.6*sp+Math.sin(now*16.1+.7)*.5*rg,
+    br=Math.sin(now*2.9+.4)*.07*(1+sp)+Math.sin(now*11.3)*.09*rg;
+  for(const id of['int','intb','intpw'])$(id).style.transform='translate('+bx.toFixed(2)+'px,'+by.toFixed(2)+'px) rotate('+br.toFixed(3)+'deg)';
+  $('intw').style.transform='translate('+bx.toFixed(2)+'px,'+by.toFixed(2)+'px) rotate('+(deg+br).toFixed(2)+'deg)';
   // drift para a esquerda (Espaço segurado + volante à esquerda): só aí aparece o quadro 8 (primeiro da lista); sai dele com histerese
   const dr=P.dr||0;KW.dl=KW.dl?(dr>.2&&deg<-4?1:0):(dr>.35&&deg<-10?1:0);
   // o jogador "antecipa" o giro: usa o ponto entre o ângulo atual do volante e o ângulo pedido (assim os braços não ficam atrasados em relação ao volante)
